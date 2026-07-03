@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cyberlab-postgres
+    environment:
+      POSTGRES_DB: cyberlab_sentinel
+      POSTGRES_USER: cyberlab
+      POSTGRES_PASSWORD: cyberlab
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+
+  backend:
+    build:
+      context: ./backend
+    container_name: cyberlab-backend
+    environment:
+      DATABASE_URL: postgresql://cyberlab:cyberlab@postgres:5432/cyberlab_sentinel
+      SECRET_KEY: change-me-in-production
+      ENVIRONMENT: development
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: cyberlab-frontend
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000/api
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

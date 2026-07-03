@@ -1,0 +1,6 @@
+Jan 10 10:01:01 lab-pc-01 sshd[2201]: Failed password for root from 203.0.113.14 port 42001 ssh2
+Jan 10 10:01:05 lab-pc-01 sshd[2202]: Failed password for root from 203.0.113.14 port 42002 ssh2
+Jan 10 10:01:09 lab-pc-01 sshd[2203]: Failed password for root from 203.0.113.14 port 42003 ssh2
+Jan 10 10:01:13 lab-pc-01 sshd[2204]: Failed password for root from 203.0.113.14 port 42004 ssh2
+Jan 10 10:01:17 lab-pc-01 sshd[2205]: Failed password for root from 203.0.113.14 port 42005 ssh2
+Jan 10 10:01:21 lab-pc-01 sshd[2206]: Failed password for root from 203.0.113.14 port 42006 ssh2

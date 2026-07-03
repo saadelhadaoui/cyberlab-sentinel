@@ -1,0 +1,4 @@
+Jan 10 12:00:01 web-lab sshd[4010]: Accepted publickey for deploy from 192.168.10.12 port 51500 ssh2
+Jan 10 12:03:11 web-lab sshd[4020]: Invalid user guest from 192.0.2.41 port 51501
+Jan 10 12:03:12 web-lab sshd[4020]: Failed password for invalid user guest from 192.0.2.41 port 51501 ssh2
+Jan 10 12:06:33 web-lab sshd[4029]: Failed password for admin from 198.51.100.8 port 51509 ssh2

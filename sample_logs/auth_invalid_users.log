@@ -1,0 +1,3 @@
+Jan 10 11:03:14 lab-pc-02 sshd[3201]: Invalid user oracle from 198.51.100.8 port 51101
+Jan 10 11:03:15 lab-pc-02 sshd[3201]: Failed password for invalid user oracle from 198.51.100.8 port 51101 ssh2
+Jan 10 11:04:20 lab-pc-02 sshd[3207]: Invalid user test from 198.51.100.9 port 51108

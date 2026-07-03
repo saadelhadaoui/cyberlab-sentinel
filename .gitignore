@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+backend/.env
+frontend/.env
+node_modules/
+dist/
+build/
+*.log
+!sample_logs/*.log
+.DS_Store
+postgres_data/
+cyberlab_sentinel_backup.sql
