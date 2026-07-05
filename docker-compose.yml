@@ -31,9 +31,9 @@ services:
       context: ./frontend
     container_name: cyberlab-frontend
     environment:
-      VITE_API_BASE_URL: http://localhost:8000/api
+      VITE_API_BASE_URL: http://localhost:8000
     ports:
-      - "5173:5173"
+      - "8080:8080"
     depends_on:
       - backend
 

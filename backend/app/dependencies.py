@@ -1,5 +1,5 @@
 from app.database import get_db
 
 
-def get_current_user_placeholder():
-    return {"id": 1, "username": "admin", "role": "admin"}
+def get_current_user():
+    raise NotImplementedError("Authenticated user resolution requires a validated bearer token.")
