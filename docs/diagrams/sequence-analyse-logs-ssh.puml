@@ -1,0 +1,38 @@
+@startuml sequence_analyse_logs_ssh
+title Sequence - Analyse de logs SSH et generation d'alertes
+
+hide footbox
+skinparam shadowing false
+
+actor "Analyste securite" as Analyst
+participant "Frontend React\n/log-analysis" as Frontend
+participant "API client" as ApiClient
+participant "FastAPI\nPOST /api/logs/analyze" as Route
+participant "log_analyzer\nanalyze_auth_log" as Analyzer
+participant "detection_engine\ndetect_security_incidents" as Detector
+database "PostgreSQL" as DB
+
+Analyst -> Frontend : colle ou charge un contenu auth.log
+Frontend -> ApiClient : analyzeLogs(content)
+ApiClient -> Route : POST /api/logs/analyze\n{content}
+Route -> Analyzer : analyze_auth_log(content)
+Analyzer -> Analyzer : parse lignes syslog\nextraire type, IP, user, commande
+Analyzer --> Route : events[]
+Route -> Detector : detect_security_incidents(events)
+Detector -> Detector : bruteforce, enumeration,\nsudo, useradd, reverse shell,\nlog tampering, cron, multi-stage
+Detector --> Route : alerts[]
+
+loop pour chaque event
+  Route -> DB : INSERT log_events
+end
+
+loop pour chaque alert
+  Route -> DB : INSERT alerts
+end
+
+Route -> DB : COMMIT
+Route --> ApiClient : {events, alerts}
+ApiClient --> Frontend : resultats JSON
+Frontend --> Analyst : affiche evenements et alertes
+
+@enduml

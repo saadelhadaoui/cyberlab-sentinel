@@ -1,0 +1,113 @@
+% ============================================================
+\section{Architecture globale}
+% ============================================================
+
+CyberLab Sentinel repose sur une architecture en couches classique~: une interface React consomme une API REST exposée par un backend FastAPI, qui orchestre lui-même plusieurs moteurs d'analyse spécialisés avant de persister les résultats dans une base de données relationnelle.
+
+\sentinelsvgfigure
+  {architecture_globale}
+  {Architecture globale de CyberLab Sentinel}
+  {fig:architecture-globale}
+
+Cette architecture garantit une séparation claire des responsabilités~:
+
+\begin{itemize}
+  \item le frontend affiche les données et déclenche les requêtes ;
+  \item le backend FastAPI centralise la logique métier et l'exposition des endpoints ;
+  \item les services d'analyse restent indépendants et testables isolément ;
+  \item la persistance passe par SQLAlchemy ORM vers PostgreSQL ;
+  \item Docker Compose orchestre les services frontend, backend et base de données.
+\end{itemize}
+
+% ============================================================
+\section{Modèle de données}
+% ============================================================
+
+Le modèle de données ci-dessous synthétise les principales entités manipulées par la plateforme ainsi que leurs relations.
+
+\sentinelsvgfigure
+  {base_de_donnees_erd}
+  {Diagramme de base de données de CyberLab Sentinel}
+  {fig:base-donnees}
+
+\subsection{Dictionnaire de données}
+
+\begin{longtable}{@{}L{3.0cm}L{3.4cm}L{7.3cm}@{}}
+\toprule
+\textbf{\color{sentinelnavy}Table} & \textbf{\color{sentinelnavy}Champs principaux} & \textbf{\color{sentinelnavy}Description} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\color{sentinelnavy}Table} & \textbf{\color{sentinelnavy}Champs principaux} & \textbf{\color{sentinelnavy}Description} \\
+\midrule
+\endhead
+users & id, username, email, hashed\_password, role, is\_active & Comptes utilisateurs, rôles et état d'activation \\
+machines & id, hostname, ip\_address, operating\_system, owner, status & Inventaire des machines supervisées du laboratoire \\
+log\_events & id, machine\_id, event\_type, source\_ip, username, raw\_message & Événements extraits des journaux SSH soumis à l'analyse \\
+alerts & id, title, severity, source\_ip, description, is\_resolved & Alertes générées par les moteurs de détection \\
+web\_audits & id, target\_url, score, missing\_headers, status & Résultats des audits d'en-têtes de sécurité web \\
+linux\_audits & id, machine\_id, score, findings, status & Résultats des audits de durcissement Linux \\
+recommendations & id, category, title, description, priority & Recommandations stockées ou générées depuis les alertes ouvertes \\
+reports & id, title, summary, file\_path, generated\_by & Métadonnées des rapports de sécurité \\
+\bottomrule
+\end{longtable}
+
+% ============================================================
+\section{Cas d'utilisation}
+% ============================================================
+
+Les acteurs principaux sont l'analyste sécurité et l'administrateur. La plateforme interagit aussi avec les machines Linux auditées et les services web autorisés lors des audits.
+
+\sentinelsvgfigure[0.95\textwidth]
+  {cas_utilisation}
+  {Diagramme de cas d'utilisation}
+  {fig:cas-utilisation}
+
+% ============================================================
+\section{Diagrammes de comportement}
+% ============================================================
+
+\subsection{Authentification JWT}
+
+Le diagramme suivant décrit le flux d'authentification par identifiant et mot de passe, avec vérification du hash puis génération d'un jeton JWT.
+
+\sentinelsvgfigure
+  {sequence_authentification}
+  {Diagramme de séquence -- authentification JWT}
+  {fig:sequence-auth}
+
+\subsection{Analyse d'un journal SSH}
+
+Le diagramme suivant illustre le déroulement d'une analyse de logs SSH, de la soumission par l'utilisateur jusqu'à l'affichage des événements et alertes détectés.
+
+\sentinelsvgfigure
+  {sequence_analyse_logs_ssh}
+  {Diagramme de séquence -- analyse de logs SSH}
+  {fig:sequence-logs-ssh}
+
+\subsection{Audit de durcissement Linux}
+
+Ce flux couvre la soumission des preuves Linux, leur analyse par le moteur d'audit, le calcul du score et l'enregistrement du résultat.
+
+\sentinelsvgfigure
+  {sequence_audit_linux}
+  {Diagramme de séquence -- audit Linux}
+  {fig:sequence-audit-linux}
+
+\subsection{Audit des en-têtes de sécurité web}
+
+Ce flux couvre la validation de l'URL, la récupération des en-têtes HTTP, le calcul du score et la persistance du résultat d'audit.
+
+\sentinelsvgfigure
+  {sequence_audit_web}
+  {Diagramme de séquence -- audit web}
+  {fig:sequence-audit-web}
+
+\subsection{Diagramme de classes}
+
+Le diagramme de classes présente les modèles SQLAlchemy, les routes FastAPI et les principaux services métier utilisés par la plateforme.
+
+\sentinelsvgfigure
+  {classes}
+  {Diagramme de classes principal}
+  {fig:classes}

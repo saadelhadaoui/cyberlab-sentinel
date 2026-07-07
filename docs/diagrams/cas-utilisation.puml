@@ -1,0 +1,63 @@
+@startuml cas_utilisation
+title CyberLab Sentinel - Diagramme de cas d'utilisation
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Analyste securite" as Analyst
+actor "Administrateur" as Admin
+actor "Service cible web\nautorise" as WebTarget
+actor "Poste / serveur Linux" as LinuxHost
+
+rectangle "CyberLab Sentinel" {
+  usecase "S'authentifier" as UCAuth
+  usecase "Creer un compte" as UCRegister
+  usecase "Consulter le tableau de bord" as UCDashboard
+  usecase "Consulter l'inventaire machines" as UCMachines
+  usecase "Analyser des logs SSH" as UCLogAnalysis
+  usecase "Detecter les incidents" as UCDetect
+  usecase "Generer des alertes" as UCAlertGenerate
+  usecase "Consulter les alertes" as UCAlerts
+  usecase "Auditer le durcissement Linux" as UCLinuxAudit
+  usecase "Verifier SSH, firewall,\npermissions et mises a jour" as UCLinuxChecks
+  usecase "Auditer les entetes HTTP" as UCWebAudit
+  usecase "Scanner une URL" as UCWebScan
+  usecase "Consulter les recommandations" as UCRecommendations
+  usecase "Consulter les rapports" as UCReports
+  usecase "Suivre les scores de securite" as UCScores
+}
+
+Analyst --> UCAuth
+Analyst --> UCDashboard
+Analyst --> UCMachines
+Analyst --> UCLogAnalysis
+Analyst --> UCAlerts
+Analyst --> UCLinuxAudit
+Analyst --> UCWebAudit
+Analyst --> UCRecommendations
+Analyst --> UCReports
+
+Admin --> UCRegister
+Admin --> UCAuth
+Admin --> UCDashboard
+Admin --> UCMachines
+
+LinuxHost --> UCLogAnalysis : fournit auth.log
+LinuxHost --> UCLinuxAudit : fournit preuves
+WebTarget --> UCWebScan : reponse HTTP
+
+UCLogAnalysis .> UCDetect : <<include>>
+UCDetect .> UCAlertGenerate : <<include>>
+UCLinuxAudit .> UCLinuxChecks : <<include>>
+UCWebAudit .> UCWebScan : <<extend>>
+UCDashboard .> UCScores : <<include>>
+UCRecommendations .> UCAlerts : <<include>>
+
+note bottom of UCAuth
+JWT disponible via /api/auth/login.
+La protection effective des routes metier
+reste a brancher dans le code.
+end note
+
+@enduml

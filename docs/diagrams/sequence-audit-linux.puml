@@ -1,0 +1,30 @@
+@startuml sequence_audit_linux
+title Sequence - Audit de durcissement Linux
+
+hide footbox
+skinparam shadowing false
+
+actor "Analyste securite" as Analyst
+participant "Frontend React\n/linux-audit" as Frontend
+participant "API client" as ApiClient
+participant "FastAPI\nPOST /api/linux-audits/analyze" as Route
+participant "linux_auditor\nrun_linux_hardening_audit" as Auditor
+database "PostgreSQL" as DB
+
+Analyst -> Frontend : saisit machine + preuves
+Frontend -> ApiClient : analyzeLinuxEvidence(machine, evidence)
+ApiClient -> Route : POST /api/linux-audits/analyze\n{machine, evidence}
+Route -> Auditor : run_linux_hardening_audit(machine, evidence)
+Auditor -> Auditor : verifier configuration SSH
+Auditor -> Auditor : verifier etat firewall
+Auditor -> Auditor : verifier permissions sudoers/shadow
+Auditor -> Auditor : verifier mises a jour
+Auditor -> Auditor : calculer score global
+Auditor --> Route : score, groups, summary
+Route -> DB : INSERT linux_audits\nscore, findings JSON, status
+Route -> DB : COMMIT + REFRESH
+Route --> ApiClient : resultat + id + created_at
+ApiClient --> Frontend : audit complet
+Frontend --> Analyst : affiche score et controles
+
+@enduml

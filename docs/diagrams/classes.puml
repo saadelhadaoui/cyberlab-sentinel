@@ -1,0 +1,184 @@
+@startuml classes
+title CyberLab Sentinel - Diagramme de classes principal
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+
+package "Models SQLAlchemy" {
+  class User {
+    +id: int
+    +username: str
+    +email: str
+    +hashed_password: str
+    +role: str
+    +is_active: bool
+    +created_at: datetime
+  }
+
+  class Machine {
+    +id: int
+    +hostname: str
+    +ip_address: str
+    +operating_system: str
+    +owner: str?
+    +status: str
+    +created_at: datetime
+  }
+
+  class LogEvent {
+    +id: int
+    +machine_id: int?
+    +event_type: str
+    +source_ip: str?
+    +username: str?
+    +raw_message: Text
+    +occurred_at: datetime
+  }
+
+  class Alert {
+    +id: int
+    +title: str
+    +severity: str
+    +source_ip: str?
+    +description: Text
+    +is_resolved: bool
+    +created_at: datetime
+  }
+
+  class WebAudit {
+    +id: int
+    +target_url: str
+    +score: int
+    +missing_headers: Text
+    +status: str
+    +created_at: datetime
+  }
+
+  class LinuxAudit {
+    +id: int
+    +machine_id: int?
+    +score: int
+    +findings: Text
+    +status: str
+    +created_at: datetime
+  }
+
+  class Recommendation {
+    +id: int
+    +category: str
+    +title: str
+    +description: Text
+    +priority: str
+    +created_at: datetime
+  }
+
+  class Report {
+    +id: int
+    +title: str
+    +summary: Text
+    +file_path: str?
+    +generated_by: str?
+    +created_at: datetime
+  }
+}
+
+package "Routes FastAPI" {
+  class AuthRoutes {
+    +auth_status()
+    +login(payload, db)
+    +register(payload, db)
+  }
+
+  class LogRoutes {
+    +log_status()
+    +analyze_logs(payload, db)
+  }
+
+  class LinuxAuditRoutes {
+    +linux_audit_status()
+    +analyze_linux_evidence(payload, db)
+  }
+
+  class WebAuditRoutes {
+    +web_audit_status()
+    +audit_headers(payload)
+    +scan_url(payload, db)
+  }
+
+  class DashboardRoutes {
+    +dashboard_summary(db)
+  }
+
+  class MachineRoutes {
+    +list_machines(db)
+  }
+
+  class AlertRoutes {
+    +list_alerts(db)
+  }
+
+  class RecommendationRoutes {
+    +list_recommendations(db)
+  }
+
+  class ReportRoutes {
+    +list_reports(db)
+  }
+}
+
+package "Services metier" {
+  class LogAnalyzer {
+    +parse_auth_log_line(line): dict?
+    +analyze_auth_log(content): list[dict]
+  }
+
+  class DetectionEngine {
+    +detect_bruteforce(events, threshold): list[dict]
+    +detect_security_incidents(events, threshold): list[dict]
+  }
+
+  class LinuxAuditor {
+    +run_linux_hardening_audit(machine_name, evidence): dict
+  }
+
+  class WebAuditor {
+    +check_security_headers(headers): dict
+  }
+
+  class JwtHandler {
+    +create_access_token(data): str
+  }
+
+  class PasswordHashing {
+    +hash_password(password): str
+    +verify_password(password, hashed): bool
+  }
+}
+
+Machine "1" o-- "0..*" LogEvent : machine_id
+Machine "1" o-- "0..*" LinuxAudit : machine_id
+
+AuthRoutes ..> User
+AuthRoutes ..> JwtHandler
+AuthRoutes ..> PasswordHashing
+MachineRoutes ..> Machine
+AlertRoutes ..> Alert
+RecommendationRoutes ..> Recommendation
+RecommendationRoutes ..> Alert
+ReportRoutes ..> Report
+DashboardRoutes ..> Machine
+DashboardRoutes ..> Alert
+DashboardRoutes ..> WebAudit
+DashboardRoutes ..> LinuxAudit
+
+LogRoutes ..> LogAnalyzer
+LogRoutes ..> DetectionEngine
+LogRoutes ..> LogEvent
+LogRoutes ..> Alert
+LinuxAuditRoutes ..> LinuxAuditor
+LinuxAuditRoutes ..> LinuxAudit
+WebAuditRoutes ..> WebAuditor
+WebAuditRoutes ..> WebAudit
+
+@enduml

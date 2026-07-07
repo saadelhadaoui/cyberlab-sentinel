@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { ShieldCheck } from "lucide-react";
 
 const navItems = [
   { to: "/", label: "Overview" },
@@ -18,8 +17,12 @@ export function AppHeader() {
     <header className="border-b border-border bg-surface">
       <div className="container-page flex items-center justify-between gap-6 py-3">
         <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="grid h-9 w-9 place-items-center rounded-md bg-primary text-primary-foreground">
-            <ShieldCheck className="h-5 w-5" strokeWidth={2.25} />
+          <div className="grid h-10 w-10 place-items-center overflow-hidden rounded-md border border-border bg-background">
+            <img
+              src="/cyberlab-sentinel-logo.png"
+              alt="CyberLab Sentinel"
+              className="h-full w-full object-cover"
+            />
           </div>
           <div className="flex flex-col leading-tight">
             <span className="text-[15px] font-semibold text-foreground">CyberLab Sentinel</span>

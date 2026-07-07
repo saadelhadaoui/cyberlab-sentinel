@@ -1,0 +1,23 @@
+% ------------------------------------------------------------
+% INCLUSION DES DIAGRAMMES PLANTUML CONVERTIS EN PDF
+% ------------------------------------------------------------
+% A placer dans le preambule du document LaTeX.
+%
+% Compilation recommandee:
+%   latexmk -pdf cahier_des_charges.tex
+% ou:
+%   pdflatex cahier_des_charges.tex
+%
+% Les chemins ci-dessous fonctionnent si le .tex est compile depuis
+% la racine du projet ou depuis le dossier docs/.
+\usepackage{graphicx}
+\graphicspath{{docs/diagrams/}{diagrams/}}
+
+\newcommand{\sentinelsvgfigure}[4][\textwidth]{%
+  \begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=#1]{#2}
+    \caption{#3}
+    \label{#4}
+  \end{figure}
+}

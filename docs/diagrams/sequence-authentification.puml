@@ -1,0 +1,33 @@
+@startuml sequence_authentification
+title Sequence - Authentification JWT
+
+hide footbox
+skinparam shadowing false
+
+actor "Utilisateur" as User
+participant "Frontend React" as Frontend
+participant "FastAPI\nPOST /api/auth/login" as Route
+participant "password_hashing" as Hashing
+participant "jwt_handler" as JWT
+database "PostgreSQL" as DB
+
+User -> Frontend : saisit username/password
+Frontend -> Route : POST /api/auth/login
+Route -> DB : SELECT users WHERE username
+DB --> Route : User ou null
+
+alt utilisateur absent ou inactif
+  Route --> Frontend : HTTP 401
+else utilisateur actif
+  Route -> Hashing : verify_password(password, hashed_password)
+  Hashing --> Route : true/false
+  alt mot de passe invalide
+    Route --> Frontend : HTTP 401
+  else mot de passe valide
+    Route -> JWT : create_access_token({sub, role})
+    JWT --> Route : access_token
+    Route --> Frontend : bearer token
+  end
+end
+
+@enduml

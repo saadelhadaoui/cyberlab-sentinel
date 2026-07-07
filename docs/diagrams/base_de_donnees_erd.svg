@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="646px" preserveAspectRatio="none" style="width:1287px;height:646px;" version="1.1" viewBox="0 0 1287 646" width="1287px" zoomAndPan="magnify"><defs/><g><text fill="#000000" font-family="sans-serif" font-size="18" lengthAdjust="spacingAndGlyphs" textLength="443" x="425.5" y="19.2419">CyberLab Sentinel - Diagramme de base de donnees</text><!--MD5=[8413f8248b2da7966d2de021109ec289]
+class users--><rect fill="#FEFECE" height="147.2173" id="users" style="stroke: #A80036; stroke-width: 1.5;" width="213" x="6" y="32.8458"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="31" x="97" y="50.6739">users</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="7" x2="218" y1="59.19" y2="59.19"/><ellipse cx="17" cy="70.19" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="84" x="26" y="74.9489">id : SERIAL «PK»</text><line style="stroke: #A80036; stroke-width: 1.0;" x1="7" x2="218" y1="82.1718" y2="82.1718"/><ellipse cx="17" cy="93.1718" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="187" x="26" y="97.9308">username : VARCHAR(80) «UNIQUE»</text><ellipse cx="17" cy="108.1537" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="169" x="26" y="112.9126">email : VARCHAR(255) «UNIQUE»</text><ellipse cx="17" cy="123.1356" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="177" x="26" y="127.8945">hashed_password : VARCHAR(255)</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="147" x="26" y="142.8764">role : VARCHAR(50) = analyst</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="138" x="26" y="157.8583">is_active : BOOLEAN = true</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="125" x="26" y="172.8402">created_at : TIMESTAMP</text><!--MD5=[d7a553ce23ce729c5310d49b05c62194]
+class machines--><rect fill="#FEFECE" height="147.2173" id="machines" style="stroke: #A80036; stroke-width: 1.5;" width="243" x="254" y="32.8458"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="54" x="348.5" y="50.6739">machines</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="255" x2="496" y1="59.19" y2="59.19"/><ellipse cx="265" cy="70.19" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="84" x="274" y="74.9489">id : SERIAL «PK»</text><line style="stroke: #A80036; stroke-width: 1.0;" x1="255" x2="496" y1="82.1718" y2="82.1718"/><ellipse cx="265" cy="93.1718" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="193" x="274" y="97.9308">hostname : VARCHAR(120) «UNIQUE»</text><ellipse cx="265" cy="108.1537" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="133" x="274" y="112.9126">ip_address : VARCHAR(45)</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="217" x="274" y="127.8945">operating_system : VARCHAR(120) = Linux</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="117" x="274" y="142.8764">owner : VARCHAR(120)</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="150" x="274" y="157.8583">status : VARCHAR(50) = active</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="125" x="274" y="172.8402">created_at : TIMESTAMP</text><!--MD5=[07314aac6a494db0ae645ef710ca669b]
+class log_events--><rect fill="#FEFECE" height="147.2173" id="log_events" style="stroke: #A80036; stroke-width: 1.5;" width="232" x="110.5" y="259.0658"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="59" x="197" y="276.8939">log_events</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="111.5" x2="341.5" y1="285.41" y2="285.41"/><ellipse cx="121.5" cy="296.41" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="84" x="130.5" y="301.1689">id : SERIAL «PK»</text><line style="stroke: #A80036; stroke-width: 1.0;" x1="111.5" x2="341.5" y1="308.3918" y2="308.3918"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="206" x="130.5" y="324.1508">machine_id : INTEGER «FK machines.id»</text><ellipse cx="121.5" cy="334.3737" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="134" x="130.5" y="339.1326">event_type : VARCHAR(80)</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="127" x="130.5" y="354.1145">source_ip : VARCHAR(45)</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="135" x="130.5" y="369.0964">username : VARCHAR(120)</text><ellipse cx="121.5" cy="379.3194" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="103" x="130.5" y="384.0783">raw_message : TEXT</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="133" x="130.5" y="399.0602">occurred_at : TIMESTAMP</text><!--MD5=[68db26fc2c3caa64fc42e9919149f66e]
+class alerts--><rect fill="#FEFECE" height="147.2173" id="alerts" style="stroke: #A80036; stroke-width: 1.5;" width="181" x="939" y="259.0658"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="32" x="1013.5" y="276.8939">alerts</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="940" x2="1119" y1="285.41" y2="285.41"/><ellipse cx="950" cy="296.41" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="84" x="959" y="301.1689">id : SERIAL «PK»</text><line style="stroke: #A80036; stroke-width: 1.0;" x1="940" x2="1119" y1="308.3918" y2="308.3918"/><ellipse cx="950" cy="319.3918" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="103" x="959" y="324.1508">title : VARCHAR(160)</text><ellipse cx="950" cy="334.3737" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="118" x="959" y="339.1326">severity : VARCHAR(30)</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="127" x="959" y="354.1145">source_ip : VARCHAR(45)</text><ellipse cx="950" cy="364.3375" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="92" x="959" y="369.0964">description : TEXT</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="155" x="959" y="384.0783">is_resolved : BOOLEAN = false</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="125" x="959" y="399.0602">created_at : TIMESTAMP</text><!--MD5=[87d550a9d7c8754aacdb1eb07e1f2dbe]
+class web_audits--><rect fill="#FEFECE" height="132.2354" id="web_audits" style="stroke: #A80036; stroke-width: 1.5;" width="201" x="664" y="266.5558"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="62" x="733.5" y="284.3839">web_audits</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="665" x2="864" y1="292.9" y2="292.9"/><ellipse cx="675" cy="303.9" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="84" x="684" y="308.6589">id : SERIAL «PK»</text><line style="stroke: #A80036; stroke-width: 1.0;" x1="665" x2="864" y1="315.8818" y2="315.8818"/><ellipse cx="675" cy="326.8818" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="135" x="684" y="331.6408">target_url : VARCHAR(500)</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="100" x="684" y="346.6226">score : INTEGER = 0</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="120" x="684" y="361.6045">missing_headers : TEXT</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="175" x="684" y="376.5864">status : VARCHAR(50) = completed</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="125" x="684" y="391.5683">created_at : TIMESTAMP</text><!--MD5=[285801383d03222cfe88800fbbdceb42]
+class linux_audits--><rect fill="#FEFECE" height="132.2354" id="linux_audits" style="stroke: #A80036; stroke-width: 1.5;" width="218" x="399.5" y="266.5558"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="65" x="476" y="284.3839">linux_audits</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="400.5" x2="616.5" y1="292.9" y2="292.9"/><ellipse cx="410.5" cy="303.9" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="84" x="419.5" y="308.6589">id : SERIAL «PK»</text><line style="stroke: #A80036; stroke-width: 1.0;" x1="400.5" x2="616.5" y1="315.8818" y2="315.8818"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="206" x="405.5" y="331.6408">machine_id : INTEGER «FK machines.id»</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="100" x="405.5" y="346.6226">score : INTEGER = 0</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="76" x="405.5" y="361.6045">findings : TEXT</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="175" x="405.5" y="376.5864">status : VARCHAR(50) = completed</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="125" x="405.5" y="391.5683">created_at : TIMESTAMP</text><!--MD5=[fa4756c6fc0114fb84eef154c4129bb5]
+class recommendations--><rect fill="#FEFECE" height="132.2354" id="recommendations" style="stroke: #A80036; stroke-width: 1.5;" width="198" x="969.5" y="503.2758"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="102" x="1017.5" y="521.1039">recommendations</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="970.5" x2="1166.5" y1="529.62" y2="529.62"/><ellipse cx="980.5" cy="540.62" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="84" x="989.5" y="545.3789">id : SERIAL «PK»</text><line style="stroke: #A80036; stroke-width: 1.0;" x1="970.5" x2="1166.5" y1="552.6018" y2="552.6018"/><ellipse cx="980.5" cy="563.6018" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="123" x="989.5" y="568.3608">category : VARCHAR(80)</text><ellipse cx="980.5" cy="578.5837" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="103" x="989.5" y="583.3426">title : VARCHAR(160)</text><ellipse cx="980.5" cy="593.5656" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="92" x="989.5" y="598.3245">description : TEXT</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="172" x="989.5" y="613.3064">priority : VARCHAR(30) = medium</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="125" x="989.5" y="628.2883">created_at : TIMESTAMP</text><!--MD5=[d7a83829441df407c1b1854c09cad812]
+class reports--><rect fill="#FEFECE" height="132.2354" id="reports" style="stroke: #A80036; stroke-width: 1.5;" width="181" x="685" y="503.2758"/><text fill="#000000" font-family="sans-serif" font-size="12" lengthAdjust="spacingAndGlyphs" textLength="41" x="755" y="521.1039">reports</text><line style="stroke: #A80036; stroke-width: 1.5;" x1="686" x2="865" y1="529.62" y2="529.62"/><ellipse cx="696" cy="540.62" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="84" x="705" y="545.3789">id : SERIAL «PK»</text><line style="stroke: #A80036; stroke-width: 1.0;" x1="686" x2="865" y1="552.6018" y2="552.6018"/><ellipse cx="696" cy="563.6018" fill="#000000" rx="3" ry="3" style="stroke: #000000; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="103" x="705" y="568.3608">title : VARCHAR(180)</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="82" x="705" y="583.3426">summary : TEXT</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="128" x="705" y="598.3245">file_path : VARCHAR(500)</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="155" x="705" y="613.3064">generated_by : VARCHAR(120)</text><text fill="#000000" font-family="sans-serif" font-size="11" lengthAdjust="spacingAndGlyphs" textLength="125" x="705" y="628.2883">created_at : TIMESTAMP</text><path d="M74.5,546.6958 L74.5,592.1079 A0,0 0 0 0 74.5,592.1079 L332.5,592.1079 A0,0 0 0 0 332.5,592.1079 L332.5,556.6958 L322.5,546.6958 L225.5,546.6958 L221.5,406.5958 L217.5,546.6958 L74.5,546.6958 A0,0 0 0 0 74.5,546.6958 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M322.5,546.6958 L322.5,556.6958 L332.5,556.6958 L322.5,546.6958 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="237" x="80.5" y="565.5929">Dans la route actuelle /api/logs/analyze,</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="189" x="80.5" y="583.2989">machine_id n'est pas renseigne.</text><path d="M367.5,546.6958 L367.5,592.1079 A0,0 0 0 0 367.5,592.1079 L649.5,592.1079 A0,0 0 0 0 649.5,592.1079 L649.5,556.6958 L639.5,546.6958 L476.17,546.6958 L472.17,399.2458 L468.17,546.6958 L367.5,546.6958 A0,0 0 0 0 367.5,546.6958 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><path d="M639.5,546.6958 L639.5,556.6958 L649.5,556.6958 L639.5,546.6958 " fill="#FBFB77" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="261" x="373.5" y="565.5929">La route actuelle recoit un nom de machine,</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="257" x="373.5" y="583.2989">mais ne lie pas encore l'audit a machines.id.</text><!--MD5=[f8a7eee812fadb5cb18e3ac3ea38ecc0]
+link machines to log_events--><path d="M298.25,190.0358 C298.25,190.0358 298.25,249.3058 298.25,249.3058 " fill="none" id="machines-log_events" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.0;" x1="298.25" x2="304.25" y1="249.3058" y2="257.3058"/><line style="stroke: #A80036; stroke-width: 1.0;" x1="298.25" x2="292.25" y1="249.3058" y2="257.3058"/><line style="stroke: #A80036; stroke-width: 1.0;" x1="298.25" x2="298.25" y1="249.3058" y2="257.3058"/><ellipse cx="298.25" cy="243.3058" fill="none" rx="4" ry="4" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.0;" x1="294.25" x2="302.25" y1="186.0358" y2="186.0358"/><line style="stroke: #A80036; stroke-width: 1.0;" x1="294.25" x2="302.25" y1="189.0358" y2="189.0358"/><line style="stroke: #A80036; stroke-width: 1.0;" x1="298.25" x2="298.25" y1="190.0358" y2="182.0358"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="68" x="302.5" y="224.9629">machine_id</text><!--MD5=[fe0e5ae4abd7f0a4ec32e3def0bad753]
+link machines to linux_audits--><path d="M448.25,190.0358 C448.25,190.0358 448.25,256.5558 448.25,256.5558 " fill="none" id="machines-linux_audits" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.0;" x1="448.25" x2="454.25" y1="256.5558" y2="264.5558"/><line style="stroke: #A80036; stroke-width: 1.0;" x1="448.25" x2="442.25" y1="256.5558" y2="264.5558"/><line style="stroke: #A80036; stroke-width: 1.0;" x1="448.25" x2="448.25" y1="256.5558" y2="264.5558"/><ellipse cx="448.25" cy="250.5558" fill="none" rx="4" ry="4" style="stroke: #A80036; stroke-width: 1.0;"/><line style="stroke: #A80036; stroke-width: 1.0;" x1="444.25" x2="452.25" y1="186.0358" y2="186.0358"/><line style="stroke: #A80036; stroke-width: 1.0;" x1="444.25" x2="452.25" y1="189.0358" y2="189.0358"/><line style="stroke: #A80036; stroke-width: 1.0;" x1="448.25" x2="448.25" y1="190.0358" y2="182.0358"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="68" x="449.5" y="224.9629">machine_id</text><!--MD5=[7c1981895de1a930d671c72c62d99f57]
+link alerts to recommendations--><path d="M1044.75,406.5958 C1044.75,406.5958 1044.75,496.3358 1044.75,496.3358 " fill="none" id="alerts-&gt;recommendations" style="stroke: #A80036; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;"/><polygon fill="#A80036" points="1044.75,501.3358,1048.75,492.3358,1044.75,496.3358,1040.75,492.3358,1044.75,501.3358" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="164" x="1090.5" y="451.1729">alertes ouvertes alimentent</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="206" x="1069.5" y="468.8789">les recommandations dynamiques</text><!--MD5=[a7c4d314456987b43207be21db39b35c]
+link web_audits to reports--><path d="M775,399.2458 C775,399.2458 775,496.4058 775,496.4058 " fill="none" id="web_audits-&gt;reports" style="stroke: #A80036; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;"/><polygon fill="#A80036" points="775,501.4058,779,492.4058,775,496.4058,771,492.4058,775,501.4058" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="110" x="765.5" y="451.1729">donnees possibles</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="89" x="776" y="468.8789">pour reporting</text><!--MD5=[24539833aaccecb5b3d1765302da94a3]
+link linux_audits to reports--><path d="M544.83,399.2358 C544.83,454.6358 544.83,524.5158 544.83,524.5158 C544.83,524.5158 678.15,524.5158 678.15,524.5158 " fill="none" id="linux_audits-&gt;reports" style="stroke: #A80036; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;"/><polygon fill="#A80036" points="683.15,524.5158,674.15,520.5158,678.15,524.5158,674.15,528.5158,683.15,524.5158" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="110" x="590.5" y="451.1729">donnees possibles</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="89" x="601" y="468.8789">pour reporting</text><!--MD5=[f5c92b026a408387f71dac1217bfa857]
+link alerts to reports--><path d="M954.25,406.6358 C954.25,476.1258 954.25,569.5158 954.25,569.5158 C954.25,569.5158 872.96,569.5158 872.96,569.5158 " fill="none" id="alerts-&gt;reports" style="stroke: #A80036; stroke-width: 1.0; stroke-dasharray: 7.0,7.0;"/><polygon fill="#A80036" points="867.96,569.5158,876.96,573.5158,872.96,569.5158,876.96,565.5158,867.96,569.5158" style="stroke: #A80036; stroke-width: 1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="110" x="917.5" y="451.1729">donnees possibles</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacingAndGlyphs" textLength="89" x="928" y="468.8789">pour reporting</text><!--MD5=[be55b474d36205f25f86ee568c2f0b7f]
+@startuml base_de_donnees_erd
+title CyberLab Sentinel - Diagramme de base de donnees
+
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+
+entity "users" as users {
+  * id : SERIAL <<PK>>
+  - -
+  * username : VARCHAR(80) <<UNIQUE>>
+  * email : VARCHAR(255) <<UNIQUE>>
+  * hashed_password : VARCHAR(255)
+  role : VARCHAR(50) = analyst
+  is_active : BOOLEAN = true
+  created_at : TIMESTAMP
+}
+
+entity "machines" as machines {
+  * id : SERIAL <<PK>>
+  - -
+  * hostname : VARCHAR(120) <<UNIQUE>>
+  * ip_address : VARCHAR(45)
+  operating_system : VARCHAR(120) = Linux
+  owner : VARCHAR(120)
+  status : VARCHAR(50) = active
+  created_at : TIMESTAMP
+}
+
+entity "log_events" as log_events {
+  * id : SERIAL <<PK>>
+  - -
+  machine_id : INTEGER <<FK machines.id>>
+  * event_type : VARCHAR(80)
+  source_ip : VARCHAR(45)
+  username : VARCHAR(120)
+  * raw_message : TEXT
+  occurred_at : TIMESTAMP
+}
+
+entity "alerts" as alerts {
+  * id : SERIAL <<PK>>
+  - -
+  * title : VARCHAR(160)
+  * severity : VARCHAR(30)
+  source_ip : VARCHAR(45)
+  * description : TEXT
+  is_resolved : BOOLEAN = false
+  created_at : TIMESTAMP
+}
+
+entity "web_audits" as web_audits {
+  * id : SERIAL <<PK>>
+  - -
+  * target_url : VARCHAR(500)
+  score : INTEGER = 0
+  missing_headers : TEXT
+  status : VARCHAR(50) = completed
+  created_at : TIMESTAMP
+}
+
+entity "linux_audits" as linux_audits {
+  * id : SERIAL <<PK>>
+  - -
+  machine_id : INTEGER <<FK machines.id>>
+  score : INTEGER = 0
+  findings : TEXT
+  status : VARCHAR(50) = completed
+  created_at : TIMESTAMP
+}
+
+entity "recommendations" as recommendations {
+  * id : SERIAL <<PK>>
+  - -
+  * category : VARCHAR(80)
+  * title : VARCHAR(160)
+  * description : TEXT
+  priority : VARCHAR(30) = medium
+  created_at : TIMESTAMP
+}
+
+entity "reports" as reports {
+  * id : SERIAL <<PK>>
+  - -
+  * title : VARCHAR(180)
+  summary : TEXT
+  file_path : VARCHAR(500)
+  generated_by : VARCHAR(120)
+  created_at : TIMESTAMP
+}
+
+machines ||- -o{ log_events : "machine_id"
+machines ||- -o{ linux_audits : "machine_id"
+
+alerts ..> recommendations : "alertes ouvertes alimentent\nles recommandations dynamiques"
+web_audits ..> reports : "donnees possibles\npour reporting"
+linux_audits ..> reports : "donnees possibles\npour reporting"
+alerts ..> reports : "donnees possibles\npour reporting"
+
+note bottom of log_events
+Dans la route actuelle /api/logs/analyze,
+machine_id n'est pas renseigne.
+end note
+
+note bottom of linux_audits
+La route actuelle recoit un nom de machine,
+mais ne lie pas encore l'audit a machines.id.
+end note
+
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 11:22:07 GMT+01:00 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 25.0.3+9-2-26.04.2-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

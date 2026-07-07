@@ -1,0 +1,110 @@
+@startuml base_de_donnees_erd
+title CyberLab Sentinel - Diagramme de base de donnees
+
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+
+entity "users" as users {
+  * id : SERIAL <<PK>>
+  --
+  * username : VARCHAR(80) <<UNIQUE>>
+  * email : VARCHAR(255) <<UNIQUE>>
+  * hashed_password : VARCHAR(255)
+  role : VARCHAR(50) = analyst
+  is_active : BOOLEAN = true
+  created_at : TIMESTAMP
+}
+
+entity "machines" as machines {
+  * id : SERIAL <<PK>>
+  --
+  * hostname : VARCHAR(120) <<UNIQUE>>
+  * ip_address : VARCHAR(45)
+  operating_system : VARCHAR(120) = Linux
+  owner : VARCHAR(120)
+  status : VARCHAR(50) = active
+  created_at : TIMESTAMP
+}
+
+entity "log_events" as log_events {
+  * id : SERIAL <<PK>>
+  --
+  machine_id : INTEGER <<FK machines.id>>
+  * event_type : VARCHAR(80)
+  source_ip : VARCHAR(45)
+  username : VARCHAR(120)
+  * raw_message : TEXT
+  occurred_at : TIMESTAMP
+}
+
+entity "alerts" as alerts {
+  * id : SERIAL <<PK>>
+  --
+  * title : VARCHAR(160)
+  * severity : VARCHAR(30)
+  source_ip : VARCHAR(45)
+  * description : TEXT
+  is_resolved : BOOLEAN = false
+  created_at : TIMESTAMP
+}
+
+entity "web_audits" as web_audits {
+  * id : SERIAL <<PK>>
+  --
+  * target_url : VARCHAR(500)
+  score : INTEGER = 0
+  missing_headers : TEXT
+  status : VARCHAR(50) = completed
+  created_at : TIMESTAMP
+}
+
+entity "linux_audits" as linux_audits {
+  * id : SERIAL <<PK>>
+  --
+  machine_id : INTEGER <<FK machines.id>>
+  score : INTEGER = 0
+  findings : TEXT
+  status : VARCHAR(50) = completed
+  created_at : TIMESTAMP
+}
+
+entity "recommendations" as recommendations {
+  * id : SERIAL <<PK>>
+  --
+  * category : VARCHAR(80)
+  * title : VARCHAR(160)
+  * description : TEXT
+  priority : VARCHAR(30) = medium
+  created_at : TIMESTAMP
+}
+
+entity "reports" as reports {
+  * id : SERIAL <<PK>>
+  --
+  * title : VARCHAR(180)
+  summary : TEXT
+  file_path : VARCHAR(500)
+  generated_by : VARCHAR(120)
+  created_at : TIMESTAMP
+}
+
+machines ||--o{ log_events : "machine_id"
+machines ||--o{ linux_audits : "machine_id"
+
+alerts ..> recommendations : "alertes ouvertes alimentent\nles recommandations dynamiques"
+web_audits ..> reports : "donnees possibles\npour reporting"
+linux_audits ..> reports : "donnees possibles\npour reporting"
+alerts ..> reports : "donnees possibles\npour reporting"
+
+note bottom of log_events
+Dans la route actuelle /api/logs/analyze,
+machine_id n'est pas renseigne.
+end note
+
+note bottom of linux_audits
+La route actuelle recoit un nom de machine,
+mais ne lie pas encore l'audit a machines.id.
+end note
+
+@enduml

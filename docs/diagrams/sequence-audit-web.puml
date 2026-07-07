@@ -1,0 +1,38 @@
+@startuml sequence_audit_web
+title Sequence - Audit des entetes de securite web
+
+hide footbox
+skinparam shadowing false
+
+actor "Analyste securite" as Analyst
+participant "Frontend React\n/web-audit" as Frontend
+participant "API client" as ApiClient
+participant "FastAPI\nPOST /api/web-audits/scan" as Route
+participant "requests" as Requests
+participant "web_auditor\ncheck_security_headers" as Auditor
+participant "Site cible autorise" as Target
+database "PostgreSQL" as DB
+
+Analyst -> Frontend : saisit URL cible
+Frontend -> ApiClient : scanWebUrl(targetUrl)
+ApiClient -> Route : POST /api/web-audits/scan\n{target_url}
+
+alt URL invalide
+  Route --> ApiClient : HTTP 400
+else URL valide
+  Route -> Requests : GET target_url\ntimeout 10s, redirects
+  Requests -> Target : requete HTTP(S)
+  Target --> Requests : status, final_url, headers
+  Requests --> Route : response
+  Route -> Auditor : check_security_headers(headers)
+  Auditor -> Auditor : comparer CSP, HSTS,\nX-Frame-Options, XCTO,\nReferrer-Policy
+  Auditor --> Route : score, presents, manquants, status
+  Route -> DB : INSERT web_audits
+  Route -> DB : COMMIT + REFRESH
+  Route --> ApiClient : resultat + metadata HTTP
+end
+
+ApiClient --> Frontend : reponse ou erreur
+Frontend --> Analyst : affiche score et entetes manquants
+
+@enduml

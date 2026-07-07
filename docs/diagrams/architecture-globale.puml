@@ -1,0 +1,76 @@
+@startuml architecture_globale
+title CyberLab Sentinel - Architecture globale
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultTextAlignment center
+
+actor "Analyste securite" as Analyst
+actor "Administrateur" as Admin
+
+node "Poste utilisateur Linux" as Client {
+  component "Navigateur web" as Browser
+}
+
+node "Docker Compose" as Compose {
+  node "frontend\ncyberlab-frontend\nport 8080" as FrontendNode {
+    component "React + Vite" as React
+    component "TanStack Router" as Router
+    component "API client fetch" as ApiClient
+  }
+
+  node "backend\ncyberlab-backend\nport 8000" as BackendNode {
+    component "FastAPI app" as FastAPI
+    component "Routes REST\n/api/*" as Routes
+    component "Services metier" as Services
+    component "SQLAlchemy ORM" as ORM
+    component "JWT + hashing" as Security
+  }
+
+  database "PostgreSQL 16\ncyberlab_sentinel\nport 5432" as DB
+}
+
+folder "Entrees locales" as Inputs {
+  artifact "Logs SSH / auth.log" as SSHLogs
+  artifact "Preuves Linux\nssh/firewall/permissions/updates" as LinuxEvidence
+}
+
+cloud "Cible web autorisee" as WebTarget
+folder "Sorties" as Outputs {
+  artifact "Alertes" as Alerts
+  artifact "Recommandations" as Recos
+  artifact "Rapports" as Reports
+}
+
+Analyst --> Browser : utilise l'interface
+Admin --> Browser : inscription / supervision
+Browser --> React : charge l'application
+React --> Router : navigation pages
+React --> ApiClient : appels API
+ApiClient --> FastAPI : HTTP REST JSON\nVITE_API_BASE_URL
+FastAPI --> Routes : dispatch par router
+Routes --> Services : analyse / audit / scoring
+Routes --> Security : login, hash, token JWT
+Routes --> ORM : sessions DB
+Services --> ORM : donnees analysees
+ORM --> DB : SQL
+
+Analyst --> SSHLogs : fournit un contenu de log
+SSHLogs --> Routes : POST /api/logs/analyze
+Analyst --> LinuxEvidence : fournit les preuves
+LinuxEvidence --> Routes : POST /api/linux-audits/analyze
+Routes --> WebTarget : GET cible\n/api/web-audits/scan
+
+DB --> Alerts : persistance
+DB --> Recos : persistance + generation depuis alertes ouvertes
+DB --> Reports : enregistrements de rapports
+Routes --> Outputs : JSON vers frontend
+
+note right of Security
+L'authentification JWT existe pour login/register.
+Les routes metier ne sont pas encore protegees
+par une dependance utilisateur validee.
+end note
+
+@enduml
