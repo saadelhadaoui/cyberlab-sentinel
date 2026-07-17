@@ -12,19 +12,31 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cyberlab -d cyberlab_sentinel"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   backend:
     build:
       context: ./backend
     container_name: cyberlab-backend
     environment:
-      DATABASE_URL: postgresql://cyberlab:cyberlab@postgres:5432/cyberlab_sentinel
+      DATABASE_URL: postgresql+psycopg://cyberlab:cyberlab@postgres:5432/cyberlab_sentinel
       SECRET_KEY: change-me-in-production
       ENVIRONMENT: development
     ports:
       - "8000:8000"
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   frontend:
     build:
@@ -36,6 +48,12 @@ services:
       - "8080:8080"
     depends_on:
       - backend
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
 volumes:
   postgres_data:

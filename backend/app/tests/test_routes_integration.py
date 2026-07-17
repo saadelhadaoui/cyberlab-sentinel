@@ -1,0 +1,141 @@
+from fastapi.testclient import TestClient
+
+
+class TestMachineRoutes:
+    def test_list_machines(self, client: TestClient, auth_headers, test_machine):
+        response = client.get("/api/v1/machines/", headers=auth_headers)
+        assert response.status_code == 200
+        data = response.json()
+        assert "items" in data
+        assert len(data["items"]) >= 1
+        assert any(m["hostname"] == test_machine.hostname for m in data["items"])
+
+    def test_create_machine(self, client: TestClient, auth_headers):
+        response = client.post(
+            "/api/v1/machines/",
+            headers=auth_headers,
+            json={
+                "hostname": "new-machine",
+                "ip_address": "10.0.0.1",
+                "operating_system": "Ubuntu",
+                "owner": "tester",
+                "status": "active",
+            },
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["hostname"] == "new-machine"
+        assert data["ip_address"] == "10.0.0.1"
+
+    def test_create_duplicate_machine(self, client: TestClient, auth_headers, test_machine):
+        response = client.post(
+            "/api/v1/machines/",
+            headers=auth_headers,
+            json={
+                "hostname": test_machine.hostname,
+                "ip_address": "10.0.0.2",
+                "operating_system": "Linux",
+            },
+        )
+        assert response.status_code == 409
+
+
+class TestLogRoutes:
+    def test_log_status(self, client: TestClient, auth_headers):
+        response = client.get("/api/v1/logs/", headers=auth_headers)
+        assert response.status_code == 200
+        assert "message" in response.json()
+
+    def test_analyze_logs(self, client: TestClient, auth_headers, test_machine):
+        ssh_log = """Jul 17 10:00:01 testhost sshd[1234]: Failed password for testuser from 192.168.1.100 port 22 ssh2
+Jul 17 10:00:02 testhost sshd[1234]: Failed password for testuser from 192.168.1.100 port 22 ssh2
+Jul 17 10:00:03 testhost sshd[1234]: Failed password for testuser from 192.168.1.100 port 22 ssh2
+Jul 17 10:00:04 testhost sshd[1234]: Failed password for testuser from 192.168.1.100 port 22 ssh2
+Jul 17 10:00:05 testhost sshd[1234]: Failed password for testuser from 192.168.1.100 port 22 ssh2
+Jul 17 10:00:06 testhost sshd[1234]: Failed password for testuser from 192.168.1.100 port 22 ssh2
+Jul 17 10:00:07 testhost sshd[1234]: Accepted password for testuser from 192.168.1.100 port 22 ssh2"""
+        response = client.post(
+            "/api/v1/logs/analyze",
+            headers=auth_headers,
+            json={"content": ssh_log, "machine": test_machine.hostname},
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert "events" in data
+        assert "alerts" in data
+        assert len(data["events"]) == 7
+        assert len(data["alerts"]) >= 1
+
+
+class TestAlertRoutes:
+    def test_list_alerts(self, client: TestClient, auth_headers, test_alert):
+        response = client.get("/api/v1/alerts/", headers=auth_headers)
+        assert response.status_code == 200
+        data = response.json()
+        assert "items" in data
+        assert len(data["items"]) >= 1
+
+    def test_resolve_alert(self, client: TestClient, auth_headers, test_alert):
+        response = client.patch(f"/api/v1/alerts/{test_alert.id}", headers=auth_headers, json={"is_resolved": True})
+        assert response.status_code == 200
+        data = response.json()
+        assert data["is_resolved"] is True
+
+
+class TestDashboardRoutes:
+    def test_dashboard_stats(self, client: TestClient, auth_headers, test_machine, test_alert, test_log_event):
+        response = client.get("/api/v1/dashboard/", headers=auth_headers)
+        assert response.status_code == 200
+        data = response.json()
+        assert "machines" in data
+        assert "open_alerts" in data
+        assert "critical_alerts" in data
+        assert "average_security_score" in data
+
+
+class TestReportRoutes:
+    def test_list_reports(self, client: TestClient, auth_headers, test_report):
+        response = client.get("/api/v1/reports/", headers=auth_headers)
+        assert response.status_code == 200
+        data = response.json()
+        assert "items" in data
+        assert len(data["items"]) >= 1
+
+    def test_create_report(self, client: TestClient, auth_headers):
+        response = client.post(
+            "/api/v1/reports/generate",
+            headers=auth_headers,
+            json={
+                "title": "New Report",
+                "scope": "all",
+            },
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["title"] == "New Report"
+
+
+class TestRecommendationRoutes:
+    def test_list_recommendations(self, client: TestClient, auth_headers, test_recommendation):
+        response = client.get("/api/v1/recommendations/", headers=auth_headers)
+        assert response.status_code == 200
+        data = response.json()
+        assert "items" in data
+        assert len(data["items"]) >= 1
+
+
+class TestWebAuditRoutes:
+    def test_web_audit_status(self, client: TestClient, auth_headers):
+        response = client.get("/api/v1/web-audits/", headers=auth_headers)
+        assert response.status_code == 200
+        data = response.json()
+        assert data["message"] == "Web security audit endpoint ready"
+
+
+class TestLinuxAuditRoutes:
+    def test_linux_audit_status(self, client: TestClient, auth_headers):
+        response = client.get("/api/v1/linux-audits/", headers=auth_headers)
+        assert response.status_code == 200
+        data = response.json()
+        assert data["message"] == "Linux audit accepts submitted command and config evidence"
+        assert "checks" in data

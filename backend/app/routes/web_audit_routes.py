@@ -4,6 +4,8 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dependencies import get_current_user
+from app.models.user import User
 from app.models.web_audit import WebAudit
 from app.services.web_auditor import check_security_headers
 
@@ -19,17 +21,24 @@ class UrlAuditRequest(BaseModel):
 
 
 @router.get("/")
-def web_audit_status():
+def web_audit_status(current_user: User = Depends(get_current_user)):
     return {"message": "Web security audit endpoint ready"}
 
 
 @router.post("/headers")
-def audit_headers(payload: HeaderAuditRequest):
+def audit_headers(
+    payload: HeaderAuditRequest,
+    current_user: User = Depends(get_current_user),
+):
     return check_security_headers(payload.headers)
 
 
 @router.post("/scan")
-def scan_url(payload: UrlAuditRequest, db: Session = Depends(get_db)):
+def scan_url(
+    payload: UrlAuditRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     if not payload.target_url.startswith(("http://", "https://")):
         raise HTTPException(status_code=400, detail="target_url must start with http:// or https://")
 
