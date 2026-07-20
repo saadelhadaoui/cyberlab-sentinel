@@ -3,17 +3,18 @@ services:
     image: postgres:16-alpine
     container_name: cyberlab-postgres
     environment:
-      POSTGRES_DB: cyberlab_sentinel
-      POSTGRES_USER: cyberlab
-      POSTGRES_PASSWORD: cyberlab
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./database/migrations/001_monitoring_pipeline.sql:/docker-entrypoint-initdb.d/03-monitoring-pipeline.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U cyberlab -d cyberlab_sentinel"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -23,16 +24,34 @@ services:
       context: ./backend
     container_name: cyberlab-backend
     environment:
-      DATABASE_URL: postgresql+psycopg://cyberlab:cyberlab@postgres:5432/cyberlab_sentinel
-      SECRET_KEY: change-me-in-production
-      ENVIRONMENT: development
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      SECRET_KEY: ${SECRET_KEY}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      APP_VERSION: ${APP_VERSION:-0.1.0}
+      API_V1_PREFIX: ${VITE_API_PREFIX}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD}
+      COLLECTOR_API_KEY: ${COLLECTOR_API_KEY:-}
+      DETECTION_RULES_PATH: ${DETECTION_RULES_PATH:-app/rules/detection_rules.yml}
+      ALERT_STREAM_POLL_SECONDS: ${ALERT_STREAM_POLL_SECONDS:-2}
+      RESPONSE_ACTIONS_ENABLED: ${RESPONSE_ACTIONS_ENABLED:-false}
     ports:
-      - "8000:8000"
+      - "${BACKEND_PORT}:8000"
+    volumes:
+      - reports_data:/reports
     depends_on:
       postgres:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/health').read()",
+        ]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -41,11 +60,12 @@ services:
   frontend:
     build:
       context: ./frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL}
+        VITE_API_PREFIX: ${VITE_API_PREFIX}
     container_name: cyberlab-frontend
-    environment:
-      VITE_API_BASE_URL: http://localhost:8000
     ports:
-      - "8080:8080"
+      - "${FRONTEND_PORT}:8080"
     depends_on:
       - backend
     healthcheck:
@@ -57,3 +77,4 @@ services:
 
 volumes:
   postgres_data:
+  reports_data:

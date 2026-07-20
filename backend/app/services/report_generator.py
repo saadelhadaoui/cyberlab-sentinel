@@ -1,4 +1,6 @@
+from collections.abc import Sequence
 from datetime import datetime
+from typing import Any
 
 TEMPLATE = """
 <!DOCTYPE html>
@@ -62,18 +64,21 @@ TEMPLATE = """
 """
 
 
-def summarize_report(alerts: list, recommendations: list) -> str:
+def summarize_report(alerts: Sequence[Any], recommendations: Sequence[Any]) -> str:
     if not alerts and not recommendations:
         return "No security alerts or recommendations at this time."
 
-    severity_counts = {}
+    severity_counts: dict[str, int] = {}
     for alert in alerts:
-        sev = getattr(alert, 'severity', 'unknown')
+        sev = getattr(alert, "severity", "unknown")
         severity_counts[sev] = severity_counts.get(sev, 0) + 1
 
     parts = []
     if severity_counts:
-        parts.append(f"Found {len(alerts)} alerts: " + ", ".join(f"{count} {sev}" for sev, count in severity_counts.items()))
+        parts.append(
+            f"Found {len(alerts)} alerts: "
+            + ", ".join(f"{count} {sev}" for sev, count in severity_counts.items())
+        )
     if recommendations:
         parts.append(f"{len(recommendations)} recommendations available.")
     return " ".join(parts)
@@ -82,13 +87,13 @@ def summarize_report(alerts: list, recommendations: list) -> str:
 def render_report_html(
     title: str,
     summary: str,
-    alerts: list,
-    recommendations: list,
+    alerts: Sequence[Any],
+    recommendations: Sequence[Any],
     generated_by: str,
 ) -> str:
     alert_html_parts = []
     for alert in alerts:
-        sev = getattr(alert, 'severity', 'low').lower()
+        sev = getattr(alert, "severity", "low").lower()
         alert_html_parts.append(f"""
         <div class="alert {sev}">
             <div class="alert-header">
@@ -104,11 +109,13 @@ def render_report_html(
         </div>
         """)
 
-    alerts_html = "\n".join(alert_html_parts) if alert_html_parts else "<p>No alerts to display.</p>"
+    alerts_html = (
+        "\n".join(alert_html_parts) if alert_html_parts else "<p>No alerts to display.</p>"
+    )
 
     rec_html_parts = []
     for rec in recommendations:
-        priority = getattr(rec, 'priority', 'medium').lower()
+        priority = getattr(rec, "priority", "medium").lower()
         rec_html_parts.append(f"""
         <div class="rec">
             <div class="rec-title">{getattr(rec, 'title', 'Untitled Recommendation')}</div>
@@ -118,7 +125,9 @@ def render_report_html(
         </div>
         """)
 
-    recommendations_html = "\n".join(rec_html_parts) if rec_html_parts else "<p>No recommendations to display.</p>"
+    recommendations_html = (
+        "\n".join(rec_html_parts) if rec_html_parts else "<p>No recommendations to display.</p>"
+    )
 
     return TEMPLATE.format(
         title=title,
@@ -128,5 +137,5 @@ def render_report_html(
         alert_count=len(alerts),
         rec_count=len(recommendations),
         generated_by=generated_by,
-        generated_at=datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S'),
+        generated_at=datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S"),
     )

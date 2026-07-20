@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
-import { CheckCircle2, ChevronRight, Filter } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
+import { CheckCircle2, ChevronRight, ShieldBan } from "lucide-react";
 import { PageHeader, Btn, Section } from "@/components/ui/page";
 import { SeverityBadge, Badge } from "@/components/ui/badge-tone";
 import { api, type AlertApiItem } from "@/api/client";
@@ -19,6 +19,7 @@ export const Route = createFileRoute("/alerts")({
 type Sev = "critical" | "high" | "medium" | "low" | "info";
 type AlertRow = {
   id: string;
+  backendId?: number | string;
   severity: Sev;
   title: string;
   source: string;
@@ -27,6 +28,7 @@ type AlertRow = {
   status: "open" | "investigating" | "resolved";
   detail: string;
   recommendation: string;
+  machineId?: number;
 };
 
 function normalizeSeverity(value: string): Sev {
@@ -49,6 +51,7 @@ function normalizeStatus(alert: AlertApiItem): AlertRow["status"] {
 function normalizeAlert(alert: AlertApiItem, index: number): AlertRow {
   return {
     id: String(alert.id ?? alert.rule_id ?? `A-${index + 1}`),
+    backendId: alert.id,
     severity: normalizeSeverity(alert.severity),
     title: alert.title,
     source: alert.source ?? alert.source_ip ?? alert.username ?? "sentinel",
@@ -61,6 +64,7 @@ function normalizeAlert(alert: AlertApiItem, index: number): AlertRow {
       (alert.severity === "high" || alert.severity === "critical"
         ? "Review the related system and apply the recommended hardening controls."
         : "Review during the next maintenance window."),
+    machineId: alert.machine_id ?? undefined,
   };
 }
 
@@ -71,24 +75,66 @@ function statusBadge(s: AlertRow["status"]) {
 }
 
 function AlertsPage() {
+  const queryClient = useQueryClient();
   const { data, isLoading, isError } = useQuery({
     queryKey: ["alerts"],
     queryFn: api.alerts,
   });
   const alerts = useMemo(() => data?.items?.map(normalizeAlert) ?? [], [data]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [streamStatus, setStreamStatus] = useState<"connecting" | "live" | "offline">("connecting");
   const selected = alerts.find((alert) => alert.id === selectedId) ?? alerts[0] ?? null;
+  const resolveMutation = useMutation({
+    mutationFn: api.resolveAlert,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["alerts"] });
+      await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    },
+  });
+  const proposeMutation = useMutation({
+    mutationFn: (alert: AlertRow) => {
+      if (!alert.machineId || alert.backendId === undefined) {
+        throw new Error("This alert is not linked to a collector machine.");
+      }
+      return api.proposeResponseAction({
+        machine_id: alert.machineId,
+        alert_id: Number(alert.backendId),
+        action_type: "block_ip",
+        target: alert.source,
+        reason: `Contain source associated with ${alert.title}`,
+      });
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["response-actions"] }),
+  });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setStreamStatus("connecting");
+    api
+      .streamAlerts(
+        () => {
+          void queryClient.invalidateQueries({ queryKey: ["alerts"] });
+          void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+        },
+        controller.signal,
+        () => setStreamStatus("live"),
+      )
+      .catch(() => {
+        if (!controller.signal.aborted) setStreamStatus("offline");
+      });
+    return () => controller.abort();
+  }, [queryClient]);
 
   return (
     <div>
       <PageHeader
         eyebrow="Security"
         title="Alerts"
-        description="Signals raised by log analysis, audits, and the Sentinel agent across all supervised systems."
+        description="Signals raised by log analysis, audits, and authorized collectors across all supervised systems."
         actions={
-          <Btn variant="outline">
-            <Filter className="h-4 w-4" /> Filters
-          </Btn>
+          <Badge tone={streamStatus === "live" ? "success" : "warning"}>
+            Alert stream: {streamStatus}
+          </Badge>
         }
       />
 
@@ -189,12 +235,43 @@ function AlertsPage() {
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2 pt-2 border-t border-border">
-                    <Btn>
+                    <Btn
+                      disabled={
+                        selected.status === "resolved" ||
+                        selected.backendId === undefined ||
+                        resolveMutation.isPending
+                      }
+                      onClick={() =>
+                        selected.backendId !== undefined &&
+                        resolveMutation.mutate(selected.backendId)
+                      }
+                    >
                       <CheckCircle2 className="h-4 w-4" /> Mark resolved
                     </Btn>
-                    <Btn variant="outline">Assign to me</Btn>
-                    <Btn variant="ghost">Suppress</Btn>
+                    <Btn
+                      variant="outline"
+                      disabled={
+                        !selected.machineId ||
+                        selected.backendId === undefined ||
+                        selected.source === "sentinel" ||
+                        proposeMutation.isPending
+                      }
+                      onClick={() => proposeMutation.mutate(selected)}
+                    >
+                      <ShieldBan className="h-4 w-4" /> Propose IP block
+                    </Btn>
                   </div>
+                  {resolveMutation.isError && (
+                    <p className="text-xs text-destructive">The alert could not be updated.</p>
+                  )}
+                  {proposeMutation.isSuccess && (
+                    <p className="text-xs text-success">
+                      Response action submitted for administrator approval.
+                    </p>
+                  )}
+                  {proposeMutation.isError && (
+                    <p className="text-xs text-destructive">{proposeMutation.error.message}</p>
+                  )}
                 </>
               ) : (
                 <p className="text-sm text-muted-foreground">

@@ -74,7 +74,10 @@ def generate_report(
         select(Recommendation).order_by(desc(Recommendation.created_at)).limit(50)
     ).all()
 
-    title = payload.title or f"CyberLab Sentinel Security Report - {datetime.utcnow().strftime('%Y-%m-%d %H:%M')}"
+    title = (
+        payload.title
+        or f"CyberLab Sentinel Security Report - {datetime.utcnow().strftime('%Y-%m-%d %H:%M')}"
+    )
     summary = summarize_report(alerts, recommendations)
 
     rendered = render_report_html(
@@ -85,7 +88,9 @@ def generate_report(
         generated_by=current_user.username,
     )
 
-    safe_title = "".join(c for c in title if c.isalnum() or c in "-_ ")[:80].strip().replace(" ", "_")
+    safe_title = (
+        "".join(c for c in title if c.isalnum() or c in "-_ ")[:80].strip().replace(" ", "_")
+    )
     filename = f"report_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}_{safe_title}.html"
     file_path = REPORTS_DIR / filename
     file_path.write_text(rendered, encoding="utf-8")

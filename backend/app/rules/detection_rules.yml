@@ -1,0 +1,62 @@
+rules:
+  - id: ssh_brute_force
+    title: Repeated SSH authentication failures
+    description: Multiple failed SSH logins were observed from the same source.
+    severity: high
+    kind: threshold
+    event_types: [failed_password]
+    group_by: source_ip
+    threshold: 6
+    window_seconds: 300
+    cooldown_seconds: 300
+
+  - id: ssh_user_enumeration
+    title: Possible SSH username enumeration
+    description: Repeated invalid-user events were observed from the same source.
+    severity: medium
+    kind: threshold
+    event_types: [invalid_user]
+    group_by: source_ip
+    threshold: 3
+    window_seconds: 300
+    cooldown_seconds: 300
+
+  - id: repeated_sudo_activity
+    title: Repeated privileged command activity
+    description: Multiple sudo events were observed for the same account.
+    severity: medium
+    kind: threshold
+    event_types: [sudo_activity]
+    group_by: username
+    threshold: 4
+    window_seconds: 300
+    cooldown_seconds: 300
+
+  - id: new_local_account
+    title: New local account created
+    description: Account-creation activity was reported by a supervised machine.
+    severity: high
+    kind: event
+    event_types: [user_created]
+    group_by: hostname
+    cooldown_seconds: 60
+
+  - id: reverse_shell_pattern
+    title: Possible reverse-shell command
+    description: A command pattern commonly associated with reverse shells was observed.
+    severity: critical
+    kind: contains
+    field: raw_message
+    contains_any: [/dev/tcp/, "bash -i", "sh -i", "nc -e", "ncat -e"]
+    group_by: hostname
+    cooldown_seconds: 300
+
+  - id: log_tampering_pattern
+    title: Possible log tampering
+    description: A command consistent with clearing or truncating security logs was observed.
+    severity: high
+    kind: contains
+    field: raw_message
+    contains_any: ["rm /var/log", "truncate -s 0", "journalctl --vacuum", "history -c"]
+    group_by: hostname
+    cooldown_seconds: 300

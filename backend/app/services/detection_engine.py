@@ -1,4 +1,5 @@
 from collections import defaultdict
+from typing import Any
 
 SEVERITY_RANK = {"low": 1, "medium": 2, "high": 3, "critical": 4}
 REVERSE_SHELL_PATTERNS = (
@@ -33,7 +34,7 @@ def _alert(
     evidence: list[str] | None = None,
     event_count: int | None = None,
 ) -> dict:
-    alert = {
+    alert: dict[str, Any] = {
         "rule_id": rule_id,
         "title": title,
         "severity": severity,
@@ -106,7 +107,9 @@ def _detect_invalid_user_spray(events: list[dict], threshold: int = 3) -> list[d
 
     alerts = []
     for source_ip, source_events in invalid_by_ip.items():
-        usernames = sorted({event.get("username") for event in source_events if event.get("username")})
+        usernames = sorted(
+            {str(event["username"]) for event in source_events if event.get("username")}
+        )
         if len(source_events) >= threshold and len(usernames) >= threshold:
             alerts.append(
                 _alert(
@@ -135,9 +138,7 @@ def _detect_success_after_bruteforce(events: list[dict], threshold: int) -> list
         if _has_signal(event, "failed_password") and event.get("source_ip")
     ]
     successful_logins = [
-        event
-        for event in events
-        if _has_signal(event, "accepted_login") and event.get("source_ip")
+        event for event in events if _has_signal(event, "accepted_login") and event.get("source_ip")
     ]
 
     alerts = []
@@ -174,7 +175,7 @@ def _is_before(candidate: dict, reference: dict) -> bool:
     candidate_line = candidate.get("line_number")
     reference_line = reference.get("line_number")
     if candidate_line is not None and reference_line is not None:
-        return candidate_line < reference_line
+        return int(candidate_line) < int(reference_line)
     return True
 
 
@@ -233,7 +234,9 @@ def _detect_reverse_shell(events: list[dict]) -> list[dict]:
     alerts = []
     for event in events:
         raw_message = event.get("raw_message", "").lower()
-        if _has_signal(event, "reverse_shell") or any(pattern in raw_message for pattern in REVERSE_SHELL_PATTERNS):
+        if _has_signal(event, "reverse_shell") or any(
+            pattern in raw_message for pattern in REVERSE_SHELL_PATTERNS
+        ):
             alerts.append(
                 _alert(
                     rule_id="REVERSE_SHELL",
@@ -255,7 +258,9 @@ def _detect_log_tampering(events: list[dict]) -> list[dict]:
     alerts = []
     for event in events:
         raw_message = event.get("raw_message", "").lower()
-        if _has_signal(event, "log_tampering") or any(pattern in raw_message for pattern in LOG_TAMPERING_PATTERNS):
+        if _has_signal(event, "log_tampering") or any(
+            pattern in raw_message for pattern in LOG_TAMPERING_PATTERNS
+        ):
             alerts.append(
                 _alert(
                     rule_id="LOG_TAMPERING",
@@ -299,8 +304,8 @@ def _detect_cron_persistence(events: list[dict]) -> list[dict]:
 
 
 def _detect_multi_stage_attack(alerts: list[dict]) -> list[dict]:
-    tactics = [alert.get("tactic") for alert in alerts if alert.get("tactic")]
-    unique_tactics = []
+    tactics = [str(alert["tactic"]) for alert in alerts if alert.get("tactic")]
+    unique_tactics: list[str] = []
     for tactic in tactics:
         if tactic not in unique_tactics:
             unique_tactics.append(tactic)
@@ -342,7 +347,7 @@ def _looks_like_persistence(raw_message: str) -> bool:
 
 
 def _dedupe_alerts(alerts: list[dict]) -> list[dict]:
-    deduped = {}
+    deduped: dict[tuple[object, ...], dict] = {}
     for alert in alerts:
         key = (
             alert.get("rule_id"),

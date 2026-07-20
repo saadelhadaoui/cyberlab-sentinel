@@ -1,11 +1,13 @@
+from typing import Any
+
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, EmailStr
-from slowapi import Limiter
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dependencies import get_current_user
 from app.models.user import User
 from app.utils.jwt_handler import (
     create_access_token,
@@ -18,16 +20,19 @@ from app.utils.password_hashing import hash_password, verify_password
 router = APIRouter()
 
 
-def get_limiter(request: Request) -> Limiter:
+def get_limiter(request: Request) -> Any:
     """Get the limiter from app state, or a no-op limiter if disabled."""
     if hasattr(request.app.state, "limiter") and request.app.state.limiter.enabled:
         return request.app.state.limiter
+
     # Return a no-op limiter
     class NoOpLimiter:
         def limit(self, *args, **kwargs):
             def decorator(func):
                 return func
+
             return decorator
+
     return NoOpLimiter()
 
 
@@ -40,7 +45,6 @@ class RegisterRequest(BaseModel):
     username: str
     email: EmailStr
     password: str
-    role: str = "analyst"
 
 
 class RefreshRequest(BaseModel):
@@ -50,6 +54,18 @@ class RefreshRequest(BaseModel):
 @router.get("/")
 def auth_status():
     return {"message": "Auth module ready", "jwt": "enabled", "refresh": "enabled"}
+
+
+@router.get("/me")
+def current_user_profile(current_user: User = Depends(get_current_user)):
+    return {
+        "id": current_user.id,
+        "username": current_user.username,
+        "email": current_user.email,
+        "role": current_user.role,
+        "is_active": current_user.is_active,
+        "created_at": current_user.created_at,
+    }
 
 
 @router.post("/login")
@@ -117,7 +133,7 @@ def register(request: Request, payload: RegisterRequest, db: Session = Depends(g
         username=payload.username,
         email=payload.email,
         hashed_password=hash_password(payload.password),
-        role=payload.role,
+        role="analyst",
     )
     db.add(user)
     try:

@@ -1,4 +1,6 @@
-from fastapi import Depends, HTTPException, status
+import secrets
+
+from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 from sqlalchemy import select
@@ -9,7 +11,7 @@ from app.database import get_db
 from app.models.user import User
 
 oauth2_scheme = OAuth2PasswordBearer(
-    tokenUrl="/api/auth/login",
+    tokenUrl=f"{settings.api_v1_prefix.rstrip('/')}/auth/login",
     auto_error=True,
 )
 
@@ -46,3 +48,20 @@ def require_admin(current_user: User = Depends(get_current_user)) -> User:
             detail="Insufficient permissions",
         )
     return current_user
+
+
+def require_collector_key(
+    collector_key: str | None = Header(default=None, alias="X-Collector-Key"),
+) -> str:
+    configured_key = settings.collector_api_key
+    if not configured_key:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Collector ingestion is not configured",
+        )
+    if not collector_key or not secrets.compare_digest(collector_key, configured_key):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid collector key",
+        )
+    return collector_key

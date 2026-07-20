@@ -1,7 +1,11 @@
 import os
+import secrets
 
 # Disable rate limiting for tests
 os.environ["DISABLE_RATE_LIMIT"] = "1"
+os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
+os.environ["SECRET_KEY"] = secrets.token_hex(32)
+os.environ["COLLECTOR_API_KEY"] = secrets.token_hex(32)
 
 import pytest
 from fastapi.testclient import TestClient
@@ -11,10 +15,19 @@ from sqlalchemy.pool import StaticPool
 
 from app.database import Base, get_db
 from app.main import app
-from app.models import Alert, LinuxAudit, LogEvent, Machine, Recommendation, Report, User, WebAudit
+from app.models import (
+    Alert,
+    LinuxAudit,
+    LogEvent,
+    Machine,
+    Recommendation,
+    Report,
+    User,
+    WebAudit,
+)
 from app.utils.password_hashing import hash_password
 
-SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
+SQLALCHEMY_DATABASE_URL = os.environ["DATABASE_URL"]
 
 engine = create_engine(
     SQLALCHEMY_DATABASE_URL,

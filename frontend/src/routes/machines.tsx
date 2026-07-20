@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Filter, Plus, Search } from "lucide-react";
-import { PageHeader, Btn } from "@/components/ui/page";
+import { PageHeader, Btn, Section } from "@/components/ui/page";
 import { Badge, StatusDot } from "@/components/ui/badge-tone";
 import { api, type MachineApiItem } from "@/api/client";
 
@@ -26,7 +26,7 @@ type Machine = {
   os: string;
   status: "online" | "offline" | "attention";
   lastCheck: string;
-  risk: "low" | "medium" | "high";
+  risk: "low" | "medium" | "high" | null;
   location: string;
 };
 
@@ -40,9 +40,7 @@ function normalizeMachine(machine: MachineApiItem): Machine {
   const risk =
     machine.risk === "medium" || machine.risk === "high" || machine.risk === "low"
       ? machine.risk
-      : status === "attention"
-        ? "medium"
-        : "low";
+      : null;
 
   return {
     id: String(machine.id),
@@ -51,9 +49,9 @@ function normalizeMachine(machine: MachineApiItem): Machine {
     os: machine.os ?? "Unknown OS",
     status:
       status === "offline" || status === "attention" || status === "online" ? status : "online",
-    lastCheck: machine.last_check ?? "stored inventory",
+    lastCheck: machine.last_check ?? "—",
     risk,
-    location: machine.location ?? "Lab",
+    location: machine.location ?? "—",
   };
 }
 
@@ -66,17 +64,50 @@ function statusTone(s: Machine["status"]) {
 function riskBadge(r: Machine["risk"]) {
   if (r === "high") return <Badge tone="danger">High</Badge>;
   if (r === "medium") return <Badge tone="warning">Medium</Badge>;
-  return <Badge tone="success">Low</Badge>;
+  if (r === "low") return <Badge tone="success">Low</Badge>;
+  return <Badge>—</Badge>;
 }
 
 function MachinesPage() {
+  const queryClient = useQueryClient();
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | Machine["status"]>("all");
+  const [showEnrollment, setShowEnrollment] = useState(false);
+  const [newMachine, setNewMachine] = useState({
+    hostname: "",
+    ip_address: "",
+    operating_system: "",
+    owner: "",
+  });
   const { data, isLoading, isError } = useQuery({
     queryKey: ["machines"],
     queryFn: api.machines,
   });
   const machines = useMemo(() => data?.items?.map(normalizeMachine) ?? [], [data]);
+  const createMutation = useMutation({
+    mutationFn: api.createMachine,
+    onSuccess: async () => {
+      setNewMachine({ hostname: "", ip_address: "", operating_system: "", owner: "" });
+      setShowEnrollment(false);
+      await queryClient.invalidateQueries({ queryKey: ["machines"] });
+      await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    },
+  });
+
+  function exportCsv() {
+    const escape = (value: string) => `"${value.replaceAll('"', '""')}"`;
+    const rows = [
+      ["hostname", "ip_address", "operating_system", "status"],
+      ...machines.map((machine) => [machine.name, machine.ip, machine.os, machine.status]),
+    ];
+    const csv = rows.map((row) => row.map(escape).join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "cyberlab-machines.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
 
   const filtered = useMemo(() => {
     return machines.filter((m) => {
@@ -95,10 +126,10 @@ function MachinesPage() {
         description="Every host supervised by the Sentinel agent. Filter by status, search by name, IP, or OS."
         actions={
           <>
-            <Btn variant="outline">
+            <Btn variant="outline" onClick={exportCsv} disabled={!machines.length}>
               <Filter className="h-4 w-4" /> Export CSV
             </Btn>
-            <Btn>
+            <Btn onClick={() => setShowEnrollment((visible) => !visible)}>
               <Plus className="h-4 w-4" /> Enroll machine
             </Btn>
           </>
@@ -106,6 +137,54 @@ function MachinesPage() {
       />
 
       <div className="container-page py-6 space-y-4">
+        {showEnrollment && (
+          <Section title="Enroll a machine">
+            <form
+              className="grid gap-4 p-5 sm:grid-cols-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                createMutation.mutate({ ...newMachine, status: "active" });
+              }}
+            >
+              <MachineField
+                label="Hostname"
+                value={newMachine.hostname}
+                onChange={(hostname) => setNewMachine((current) => ({ ...current, hostname }))}
+              />
+              <MachineField
+                label="IP address"
+                value={newMachine.ip_address}
+                onChange={(ip_address) => setNewMachine((current) => ({ ...current, ip_address }))}
+              />
+              <MachineField
+                label="Operating system"
+                value={newMachine.operating_system}
+                onChange={(operating_system) =>
+                  setNewMachine((current) => ({ ...current, operating_system }))
+                }
+              />
+              <MachineField
+                label="Owner"
+                value={newMachine.owner}
+                required={false}
+                onChange={(owner) => setNewMachine((current) => ({ ...current, owner }))}
+              />
+              <div className="flex items-center justify-end gap-2 sm:col-span-2">
+                <Btn type="button" variant="ghost" onClick={() => setShowEnrollment(false)}>
+                  Cancel
+                </Btn>
+                <Btn type="submit" disabled={createMutation.isPending}>
+                  {createMutation.isPending ? "Enrolling…" : "Enroll"}
+                </Btn>
+              </div>
+              {createMutation.isError && (
+                <p className="text-xs text-destructive sm:col-span-2">
+                  The machine could not be enrolled. Check that its hostname is unique.
+                </p>
+              )}
+            </form>
+          </Section>
+        )}
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative min-w-[240px] flex-1 max-w-md">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -188,5 +267,29 @@ function MachinesPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+function MachineField({
+  label,
+  value,
+  onChange,
+  required = true,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  required?: boolean;
+}) {
+  return (
+    <label className="text-sm">
+      <span className="mb-1 block text-xs text-muted-foreground">{label}</span>
+      <input
+        required={required}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="h-9 w-full rounded-md border border-border bg-surface px-3 focus:outline-none focus:ring-2 focus:ring-ring"
+      />
+    </label>
   );
 }

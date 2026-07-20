@@ -11,11 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WebAuditRouteImport } from './routes/web-audit'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as ResponseActionsRouteImport } from './routes/response-actions'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as RecommendationsRouteImport } from './routes/recommendations'
 import { Route as MachinesRouteImport } from './routes/machines'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as LogAnalysisRouteImport } from './routes/log-analysis'
 import { Route as LinuxAuditRouteImport } from './routes/linux-audit'
+import { Route as EventsRouteImport } from './routes/events'
 import { Route as AlertsRouteImport } from './routes/alerts'
 import { Route as IndexRouteImport } from './routes/index'
 
@@ -27,6 +30,11 @@ const WebAuditRoute = WebAuditRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResponseActionsRoute = ResponseActionsRouteImport.update({
+  id: '/response-actions',
+  path: '/response-actions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReportsRoute = ReportsRouteImport.update({
@@ -44,6 +52,11 @@ const MachinesRoute = MachinesRouteImport.update({
   path: '/machines',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LogAnalysisRoute = LogAnalysisRouteImport.update({
   id: '/log-analysis',
   path: '/log-analysis',
@@ -52,6 +65,11 @@ const LogAnalysisRoute = LogAnalysisRouteImport.update({
 const LinuxAuditRoute = LinuxAuditRouteImport.update({
   id: '/linux-audit',
   path: '/linux-audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AlertsRoute = AlertsRouteImport.update({
@@ -68,22 +86,28 @@ const IndexRoute = IndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/alerts': typeof AlertsRoute
+  '/events': typeof EventsRoute
   '/linux-audit': typeof LinuxAuditRoute
   '/log-analysis': typeof LogAnalysisRoute
+  '/login': typeof LoginRoute
   '/machines': typeof MachinesRoute
   '/recommendations': typeof RecommendationsRoute
   '/reports': typeof ReportsRoute
+  '/response-actions': typeof ResponseActionsRoute
   '/settings': typeof SettingsRoute
   '/web-audit': typeof WebAuditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/alerts': typeof AlertsRoute
+  '/events': typeof EventsRoute
   '/linux-audit': typeof LinuxAuditRoute
   '/log-analysis': typeof LogAnalysisRoute
+  '/login': typeof LoginRoute
   '/machines': typeof MachinesRoute
   '/recommendations': typeof RecommendationsRoute
   '/reports': typeof ReportsRoute
+  '/response-actions': typeof ResponseActionsRoute
   '/settings': typeof SettingsRoute
   '/web-audit': typeof WebAuditRoute
 }
@@ -91,11 +115,14 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/alerts': typeof AlertsRoute
+  '/events': typeof EventsRoute
   '/linux-audit': typeof LinuxAuditRoute
   '/log-analysis': typeof LogAnalysisRoute
+  '/login': typeof LoginRoute
   '/machines': typeof MachinesRoute
   '/recommendations': typeof RecommendationsRoute
   '/reports': typeof ReportsRoute
+  '/response-actions': typeof ResponseActionsRoute
   '/settings': typeof SettingsRoute
   '/web-audit': typeof WebAuditRoute
 }
@@ -104,33 +131,42 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/alerts'
+    | '/events'
     | '/linux-audit'
     | '/log-analysis'
+    | '/login'
     | '/machines'
     | '/recommendations'
     | '/reports'
+    | '/response-actions'
     | '/settings'
     | '/web-audit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/alerts'
+    | '/events'
     | '/linux-audit'
     | '/log-analysis'
+    | '/login'
     | '/machines'
     | '/recommendations'
     | '/reports'
+    | '/response-actions'
     | '/settings'
     | '/web-audit'
   id:
     | '__root__'
     | '/'
     | '/alerts'
+    | '/events'
     | '/linux-audit'
     | '/log-analysis'
+    | '/login'
     | '/machines'
     | '/recommendations'
     | '/reports'
+    | '/response-actions'
     | '/settings'
     | '/web-audit'
   fileRoutesById: FileRoutesById
@@ -138,11 +174,14 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AlertsRoute: typeof AlertsRoute
+  EventsRoute: typeof EventsRoute
   LinuxAuditRoute: typeof LinuxAuditRoute
   LogAnalysisRoute: typeof LogAnalysisRoute
+  LoginRoute: typeof LoginRoute
   MachinesRoute: typeof MachinesRoute
   RecommendationsRoute: typeof RecommendationsRoute
   ReportsRoute: typeof ReportsRoute
+  ResponseActionsRoute: typeof ResponseActionsRoute
   SettingsRoute: typeof SettingsRoute
   WebAuditRoute: typeof WebAuditRoute
 }
@@ -161,6 +200,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/response-actions': {
+      id: '/response-actions'
+      path: '/response-actions'
+      fullPath: '/response-actions'
+      preLoaderRoute: typeof ResponseActionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reports': {
@@ -184,6 +230,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MachinesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/log-analysis': {
       id: '/log-analysis'
       path: '/log-analysis'
@@ -196,6 +249,13 @@ declare module '@tanstack/react-router' {
       path: '/linux-audit'
       fullPath: '/linux-audit'
       preLoaderRoute: typeof LinuxAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/alerts': {
@@ -218,11 +278,14 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AlertsRoute: AlertsRoute,
+  EventsRoute: EventsRoute,
   LinuxAuditRoute: LinuxAuditRoute,
   LogAnalysisRoute: LogAnalysisRoute,
+  LoginRoute: LoginRoute,
   MachinesRoute: MachinesRoute,
   RecommendationsRoute: RecommendationsRoute,
   ReportsRoute: ReportsRoute,
+  ResponseActionsRoute: ResponseActionsRoute,
   SettingsRoute: SettingsRoute,
   WebAuditRoute: WebAuditRoute,
 }

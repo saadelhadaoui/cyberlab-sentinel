@@ -32,7 +32,10 @@ def dashboard_summary(
         average_security_score = int(sum(audit_scores) / len(audit_scores))
         score_source = "audit_scores"
     elif open_alerts:
-        penalty = sum(SEVERITY_PENALTY.get(alert.severity, severity_weight(alert.severity) * 5) for alert in open_alerts)
+        penalty = sum(
+            SEVERITY_PENALTY.get(alert.severity, severity_weight(alert.severity) * 5)
+            for alert in open_alerts
+        )
         average_security_score = max(0, 100 - penalty)
         score_source = "open_alert_penalty"
     else:

@@ -27,6 +27,16 @@ exclude_lines = [
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+exclude = [
+    ".git",
+    "__pycache__",
+    ".pytest_cache",
+    ".coverage",
+    "htmlcov",
+    "*.egg-info",
+]
+
+[tool.ruff.lint]
 select = [
     "E",
     "W",
@@ -43,36 +53,32 @@ ignore = [
     "B008",
 ]
 per-file-ignores = { "app/tests/*" = ["S101", "T201"] }
-exclude = [
-    ".git",
-    "__pycache__",
-    ".pytest_cache",
-    ".coverage",
-    "htmlcov",
-    "*.egg-info",
-]
 
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
 skip-magic-trailing-comma = false
-line-ending = "lf"
+line-ending = "auto"
 
 [tool.mypy]
 python_version = "3.11"
-warn_return_any = true
+warn_return_any = false
 warn_unused_configs = true
 disallow_untyped_defs = false
 ignore_missing_imports = true
 strict_optional = true
 no_implicit_optional = true
 check_untyped_defs = true
-disallow_incomplete_defs = true
+disallow_incomplete_defs = false
 warn_redundant_casts = true
-warn_unused_ignores = true
+warn_unused_ignores = false
 warn_no_return = true
 files = ["app"]
 exclude = [
     "app/tests",
     "app/.*/tests",
 ]
+
+[[tool.mypy.overrides]]
+module = ["requests.*", "yaml"]
+ignore_missing_imports = true

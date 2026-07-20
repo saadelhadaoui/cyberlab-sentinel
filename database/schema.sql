@@ -21,15 +21,22 @@ CREATE TABLE IF NOT EXISTS machines (
 CREATE TABLE IF NOT EXISTS log_events (
     id SERIAL PRIMARY KEY,
     machine_id INTEGER REFERENCES machines(id),
+    source_type VARCHAR(40) DEFAULT 'generic',
     event_type VARCHAR(80) NOT NULL,
+    severity VARCHAR(30) DEFAULT 'info',
     source_ip VARCHAR(45),
+    destination_ip VARCHAR(45),
+    hostname VARCHAR(120),
     username VARCHAR(120),
     raw_message TEXT NOT NULL,
+    event_data JSONB DEFAULT '{}'::jsonb,
     occurred_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS alerts (
     id SERIAL PRIMARY KEY,
+    rule_id VARCHAR(100),
+    machine_id INTEGER REFERENCES machines(id),
     title VARCHAR(160) NOT NULL,
     severity VARCHAR(30) NOT NULL,
     source_ip VARCHAR(45),
@@ -73,3 +80,25 @@ CREATE TABLE IF NOT EXISTS reports (
     generated_by VARCHAR(120),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS response_actions (
+    id SERIAL PRIMARY KEY,
+    alert_id INTEGER REFERENCES alerts(id),
+    machine_id INTEGER NOT NULL REFERENCES machines(id),
+    action_type VARCHAR(50) NOT NULL,
+    target VARCHAR(255) NOT NULL,
+    reason TEXT NOT NULL,
+    status VARCHAR(30) DEFAULT 'pending',
+    requested_by VARCHAR(120) NOT NULL,
+    reviewed_by VARCHAR(120),
+    result TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    reviewed_at TIMESTAMP,
+    completed_at TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS ix_log_events_source_type ON log_events(source_type);
+CREATE INDEX IF NOT EXISTS ix_log_events_severity ON log_events(severity);
+CREATE INDEX IF NOT EXISTS ix_log_events_hostname ON log_events(hostname);
+CREATE INDEX IF NOT EXISTS ix_alerts_rule_id ON alerts(rule_id);
+CREATE INDEX IF NOT EXISTS ix_response_actions_status ON response_actions(status);

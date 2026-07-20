@@ -41,6 +41,7 @@ function normalizeSeverity(value?: string): Severity {
 }
 
 function OverviewPage() {
+  const userQuery = useQuery({ queryKey: ["current-user"], queryFn: api.me, retry: false });
   const dashboardQuery = useQuery({ queryKey: ["dashboard"], queryFn: api.dashboard });
   const alertsQuery = useQuery({ queryKey: ["alerts"], queryFn: api.alerts });
   const machinesQuery = useQuery({ queryKey: ["machines"], queryFn: api.machines });
@@ -111,11 +112,11 @@ function OverviewPage() {
                 Control room
               </p>
               <h1 className="mt-1 text-[26px] font-semibold text-foreground">
-                Welcome back, Administrator
+                {userQuery.data ? `Welcome, ${userQuery.data.username}` : "CyberLab Sentinel"}
               </h1>
               <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
-                Operational overview of the CyberLab teaching environment. Lab supervision is active
-                and reports are up to date.
+                Live operational overview calculated from the connected backend and stored audit
+                data.
               </p>
             </div>
             <div className="shrink-0 flex flex-wrap items-center gap-2">

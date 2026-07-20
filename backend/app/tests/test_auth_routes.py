@@ -14,7 +14,6 @@ class TestAuthRoutes:
                 "username": "newuser",
                 "email": "newuser@example.com",
                 "password": "password123",
-                "role": "analyst",
             },
         )
         assert response.status_code == 200
@@ -59,6 +58,13 @@ class TestAuthRoutes:
         assert "access_token" in data
         assert "refresh_token" in data
         assert data["token_type"] == "bearer"
+
+        profile_response = client.get(
+            "/api/v1/auth/me",
+            headers={"Authorization": f"Bearer {data['access_token']}"},
+        )
+        assert profile_response.status_code == 200
+        assert profile_response.json()["username"] == test_user.username
 
     def test_login_wrong_password(self, client: TestClient, test_user):
         response = client.post(

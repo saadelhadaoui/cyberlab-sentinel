@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { Download, FileText, Plus } from "lucide-react";
 import { PageHeader, Section, Btn } from "@/components/ui/page";
 import { Badge } from "@/components/ui/badge-tone";
@@ -42,7 +43,7 @@ function normalizeReport(report: ReportApiItem): Report {
           : report.status
         : "ready",
     score: typeof report.score === "number" ? report.score : null,
-    size: report.size ?? "PDF",
+    size: report.size ?? "HTML",
   };
 }
 
@@ -53,11 +54,30 @@ function statusBadge(s: Report["status"]) {
 }
 
 function ReportsPage() {
+  const queryClient = useQueryClient();
+  const [title, setTitle] = useState("");
   const { data, isLoading, isError } = useQuery({
     queryKey: ["reports"],
     queryFn: api.reports,
   });
   const reports = data?.items?.map(normalizeReport) ?? [];
+  const generateMutation = useMutation({
+    mutationFn: () => api.generateReport(title.trim() || undefined),
+    onSuccess: async () => {
+      setTitle("");
+      await queryClient.invalidateQueries({ queryKey: ["reports"] });
+    },
+  });
+
+  async function downloadReport(report: Report) {
+    const result = await api.reportHtml(report.id);
+    const url = URL.createObjectURL(new Blob([result.html], { type: "text/html;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${report.type.replace(/[^a-z0-9_-]+/gi, "-").toLowerCase()}.html`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
 
   return (
     <div>
@@ -65,11 +85,6 @@ function ReportsPage() {
         eyebrow="Documentation"
         title="Reports"
         description="Auditable records of the lab's security posture. Reports can be downloaded and shared with stakeholders."
-        actions={
-          <Btn>
-            <Plus className="h-4 w-4" /> Generate report
-          </Btn>
-        }
       />
 
       <div className="container-page py-6 space-y-6">
@@ -118,7 +133,7 @@ function ReportsPage() {
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">{r.size}</td>
                     <td className="px-4 py-3 text-right">
-                      <Btn variant="outline" size="sm">
+                      <Btn variant="outline" size="sm" onClick={() => downloadReport(r)}>
                         <Download className="h-3.5 w-3.5" /> Download
                       </Btn>
                     </td>
@@ -142,32 +157,34 @@ function ReportsPage() {
         </Section>
 
         <Section title="Generate a new report" description="Compose a report from current data">
-          <div className="p-5 grid gap-4 sm:grid-cols-2">
+          <form
+            className="grid gap-4 p-5 sm:grid-cols-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              generateMutation.mutate();
+            }}
+          >
             <label className="text-sm">
-              <span className="block text-xs text-muted-foreground mb-1">Report type</span>
-              <select className="h-9 w-full rounded-md border border-border bg-surface px-3 focus:outline-none focus:ring-2 focus:ring-ring">
-                <option>Weekly security summary</option>
-                <option>Linux hardening audit</option>
-                <option>Web audit report</option>
-                <option>SSH activity report</option>
-                <option>Machine inventory snapshot</option>
-              </select>
-            </label>
-            <label className="text-sm">
-              <span className="block text-xs text-muted-foreground mb-1">Scope</span>
-              <select className="h-9 w-full rounded-md border border-border bg-surface px-3 focus:outline-none focus:ring-2 focus:ring-ring">
-                <option>Entire lab</option>
-                <option>Room A-101</option>
-                <option>Room A-102</option>
-                <option>Servers only</option>
-              </select>
+              <span className="block text-xs text-muted-foreground mb-1">Report title</span>
+              <input
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                placeholder="Optional custom title"
+                className="h-9 w-full rounded-md border border-border bg-surface px-3 focus:outline-none focus:ring-2 focus:ring-ring"
+              />
             </label>
             <div className="sm:col-span-2 flex justify-end">
-              <Btn>
-                <Plus className="h-4 w-4" /> Generate
+              <Btn type="submit" disabled={generateMutation.isPending}>
+                <Plus className="h-4 w-4" />
+                {generateMutation.isPending ? "Generating…" : "Generate"}
               </Btn>
             </div>
-          </div>
+            {generateMutation.isError && (
+              <p className="text-xs text-destructive sm:col-span-2">
+                The report could not be generated.
+              </p>
+            )}
+          </form>
         </Section>
       </div>
     </div>

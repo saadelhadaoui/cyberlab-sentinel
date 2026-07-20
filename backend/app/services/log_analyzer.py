@@ -9,10 +9,16 @@ SYSLOG_PATTERN = re.compile(
 )
 IP_PATTERN = re.compile(r"from (?P<ip>(?:\d{1,3}\.){3}\d{1,3})")
 INVALID_USER_PATTERN = re.compile(r"Invalid user (?P<username>[A-Za-z0-9_.-]+)")
-FAILED_USER_PATTERN = re.compile(r"Failed password for (?:invalid user )?(?P<username>[A-Za-z0-9_.-]+)")
-ACCEPTED_USER_PATTERN = re.compile(r"Accepted (?:password|publickey) for (?P<username>[A-Za-z0-9_.-]+)")
+FAILED_USER_PATTERN = re.compile(
+    r"Failed password for (?:invalid user )?(?P<username>[A-Za-z0-9_.-]+)"
+)
+ACCEPTED_USER_PATTERN = re.compile(
+    r"Accepted (?:password|publickey) for (?P<username>[A-Za-z0-9_.-]+)"
+)
 SUDO_USER_PATTERN = re.compile(r"sudo:\s+(?P<username>[A-Za-z0-9_.-]+)\s*:")
-SUDO_SESSION_USER_PATTERN = re.compile(r"session opened for user \S+ by (?P<username>[A-Za-z0-9_.-]+)")
+SUDO_SESSION_USER_PATTERN = re.compile(
+    r"session opened for user \S+ by (?P<username>[A-Za-z0-9_.-]+)"
+)
 NEW_USER_PATTERN = re.compile(r"new user: name=(?P<username>[A-Za-z0-9_.-]+)")
 COMMAND_PATTERN = re.compile(r"COMMAND=(?P<command>.+)$")
 
@@ -66,7 +72,11 @@ def _detect_event_tags(raw_line: str, message: str, process: str | None) -> list
         tags.append("accepted_login")
     if "useradd" in lower_process or "new user: name=" in lower_message:
         tags.append("user_created")
-    if "sudo" in lower_process or "sudo:" in lower_message or "pam_unix(sudo:session)" in lower_message:
+    if (
+        "sudo" in lower_process
+        or "sudo:" in lower_message
+        or "pam_unix(sudo:session)" in lower_message
+    ):
         tags.append("sudo_activity")
     if "cron" in lower_process or "crontab" in lower_message:
         tags.append("cron_activity")

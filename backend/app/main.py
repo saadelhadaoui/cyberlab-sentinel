@@ -11,21 +11,23 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 from sqlalchemy.exc import IntegrityError
 
+from app.config import settings
 from app.routes import (
     alert_routes,
     auth_routes,
     dashboard_routes,
+    event_routes,
     linux_audit_routes,
     log_routes,
     machine_routes,
     recommendation_routes,
     report_routes,
+    response_action_routes,
     web_audit_routes,
 )
+from app.services.bootstrap_admin import ensure_bootstrap_admin
 
 limiter = Limiter(key_func=get_remote_address, default_limits=["100/minute"])
-
-API_V1_PREFIX = "/api/v1"
 
 # Configure structured logging
 logging.basicConfig(
@@ -39,19 +41,20 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("Starting CyberLab Sentinel API")
+    ensure_bootstrap_admin()
     yield
     logger.info("Shutting down CyberLab Sentinel API")
 
 
 app = FastAPI(
-    title="CyberLab Sentinel API",
+    title=f"{settings.app_name} API",
     description="Defensive cybersecurity supervision platform for authorized lab use.",
-    version="0.1.0",
+    version=settings.app_version,
     lifespan=lifespan,
 )
 
 app.state.limiter = limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # type: ignore[arg-type]
 
 
 @app.exception_handler(RequestValidationError)
@@ -84,37 +87,45 @@ async def generic_exception_handler(request: Request, exc: Exception):
     )
 
 
-origins = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "http://localhost:8080",
-    "http://127.0.0.1:8080",
-    "http://localhost:3000",
-]
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
+    allow_origins=settings.cors_origin_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+API_V1_PREFIX = settings.api_v1_prefix.rstrip("/")
+
 app.include_router(auth_routes.router, prefix=f"{API_V1_PREFIX}/auth", tags=["auth"])
 app.include_router(machine_routes.router, prefix=f"{API_V1_PREFIX}/machines", tags=["machines"])
 app.include_router(log_routes.router, prefix=f"{API_V1_PREFIX}/logs", tags=["logs"])
+app.include_router(event_routes.router, prefix=f"{API_V1_PREFIX}/events", tags=["events"])
 app.include_router(alert_routes.router, prefix=f"{API_V1_PREFIX}/alerts", tags=["alerts"])
-app.include_router(web_audit_routes.router, prefix=f"{API_V1_PREFIX}/web-audits", tags=["web audits"])
-app.include_router(linux_audit_routes.router, prefix=f"{API_V1_PREFIX}/linux-audits", tags=["linux audits"])
-app.include_router(recommendation_routes.router, prefix=f"{API_V1_PREFIX}/recommendations", tags=["recommendations"])
+app.include_router(
+    web_audit_routes.router, prefix=f"{API_V1_PREFIX}/web-audits", tags=["web audits"]
+)
+app.include_router(
+    linux_audit_routes.router, prefix=f"{API_V1_PREFIX}/linux-audits", tags=["linux audits"]
+)
+app.include_router(
+    recommendation_routes.router,
+    prefix=f"{API_V1_PREFIX}/recommendations",
+    tags=["recommendations"],
+)
 app.include_router(dashboard_routes.router, prefix=f"{API_V1_PREFIX}/dashboard", tags=["dashboard"])
 app.include_router(report_routes.router, prefix=f"{API_V1_PREFIX}/reports", tags=["reports"])
+app.include_router(
+    response_action_routes.router,
+    prefix=f"{API_V1_PREFIX}/response-actions",
+    tags=["response actions"],
+)
 
 
 @app.get("/")
 def read_root():
     return {
-        "name": "CyberLab Sentinel",
+        "name": settings.app_name,
         "status": "running",
         "message": "Defensive cybersecurity supervision API",
     }
@@ -122,4 +133,9 @@ def read_root():
 
 @app.get("/health")
 def health_check():
-    return {"status": "healthy"}
+    return {
+        "status": "healthy",
+        "service": settings.app_name,
+        "version": settings.app_version,
+        "environment": settings.environment,
+    }

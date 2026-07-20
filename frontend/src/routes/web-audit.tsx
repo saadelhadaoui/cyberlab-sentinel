@@ -22,6 +22,17 @@ export const Route = createFileRoute("/web-audit")({
 type Check = { name: string; status: "pass" | "fail" | "warn"; detail: string; fix?: string };
 
 function headerChecksFromResult(result: HeaderAuditResponse): Check[] {
+  if (result.findings?.length) {
+    return result.findings.map((finding) => ({
+      name: finding.header,
+      status: finding.status === "ok" ? "pass" : finding.status === "weak" ? "warn" : "fail",
+      detail: finding.note,
+      fix:
+        finding.status === "ok"
+          ? undefined
+          : `Configure an effective ${finding.header} HTTP security header on this service.`,
+    }));
+  }
   return [...result.present_headers, ...result.missing_headers].map((header) => {
     const missing = result.missing_headers.includes(header);
     return {
@@ -108,6 +119,11 @@ function WebAuditPage() {
                     {result.score}
                     <span className="text-xl text-muted-foreground">/100</span>
                   </div>
+                  {result.grade && (
+                    <div className="mt-1 text-sm font-medium text-foreground">
+                      Grade {result.grade}
+                    </div>
+                  )}
                   <div className="mt-1 text-sm text-muted-foreground">
                     {result.missing_headers.length} failing checks · {result.present_headers.length}{" "}
                     passing

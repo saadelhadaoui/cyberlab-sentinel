@@ -1,5 +1,8 @@
+from app.services.bootstrap_admin import ensure_bootstrap_admin
+
+
 def main() -> None:
-    print("Admin user creation placeholder. Wire this to SQLAlchemy sessions when auth is finalized.")
+    ensure_bootstrap_admin()
 
 
 if __name__ == "__main__":

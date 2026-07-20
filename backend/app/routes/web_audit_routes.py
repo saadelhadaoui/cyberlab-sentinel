@@ -40,7 +40,9 @@ def scan_url(
     current_user: User = Depends(get_current_user),
 ):
     if not payload.target_url.startswith(("http://", "https://")):
-        raise HTTPException(status_code=400, detail="target_url must start with http:// or https://")
+        raise HTTPException(
+            status_code=400, detail="target_url must start with http:// or https://"
+        )
 
     try:
         response = requests.get(payload.target_url, timeout=10, allow_redirects=True)
@@ -51,7 +53,7 @@ def scan_url(
     audit = WebAudit(
         target_url=payload.target_url,
         score=result["score"],
-        missing_headers=", ".join(result["missing_headers"]),
+        missing_headers=", ".join(result["actionable_headers"]),
         status=result["status"],
     )
     db.add(audit)

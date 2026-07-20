@@ -12,7 +12,13 @@ class LogEventBase(BaseModel):
     event_type: str = Field(
         ...,
         description="Type of log event",
-        examples=["failed_password", "accepted_login", "invalid_user", "sudo_activity", "user_created"],
+        examples=[
+            "failed_password",
+            "accepted_login",
+            "invalid_user",
+            "sudo_activity",
+            "user_created",
+        ],
     )
     source_ip: str | None = Field(
         default=None,
@@ -38,6 +44,8 @@ class LogEventCreate(LogEventBase):
 
 class LogEventRead(LogEventBase):
     id: int = Field(..., description="Unique identifier", examples=[1])
-    occurred_at: datetime = Field(..., description="Event timestamp", examples=["2024-01-15T10:30:00Z"])
+    occurred_at: datetime = Field(
+        ..., description="Event timestamp", examples=["2024-01-15T10:30:00Z"]
+    )
 
     model_config = ConfigDict(from_attributes=True)

@@ -1,4 +1,18 @@
 import re
+from typing import TypedDict
+
+
+class AuditCheck(TypedDict):
+    id: str
+    label: str
+    status: str
+    note: str
+    evidence: str | None
+
+
+class AuditGroup(TypedDict):
+    title: str
+    checks: list[AuditCheck]
 
 
 def _line_value(content: str, key: str) -> str | None:
@@ -12,7 +26,13 @@ def _contains(content: str, *patterns: str) -> bool:
     return any(pattern.lower() in lower for pattern in patterns)
 
 
-def _check(id_: str, label: str, status: str, note: str, evidence: str | None = None) -> dict:
+def _check(
+    id_: str,
+    label: str,
+    status: str,
+    note: str,
+    evidence: str | None = None,
+) -> AuditCheck:
     return {
         "id": id_,
         "label": label,
@@ -22,7 +42,7 @@ def _check(id_: str, label: str, status: str, note: str, evidence: str | None = 
     }
 
 
-def _ssh_checks(content: str) -> list[dict]:
+def _ssh_checks(content: str) -> list[AuditCheck]:
     permit_root_login = _line_value(content, "PermitRootLogin")
     password_authentication = _line_value(content, "PasswordAuthentication")
     max_auth_tries = _line_value(content, "MaxAuthTries")
@@ -112,7 +132,7 @@ def _ssh_checks(content: str) -> list[dict]:
     return checks
 
 
-def _firewall_checks(content: str) -> list[dict]:
+def _firewall_checks(content: str) -> list[AuditCheck]:
     if _contains(content, "status: active", "ufw active", "firewalld is running"):
         return [
             _check(
@@ -141,9 +161,11 @@ def _firewall_checks(content: str) -> list[dict]:
     ]
 
 
-def _permission_checks(content: str) -> list[dict]:
+def _permission_checks(content: str) -> list[AuditCheck]:
     sudoers_secure = re.search(r"(?m)(?:^|\s)(?:-|0)?440\s+.*?/etc/sudoers\b", content)
-    sudoers_insecure = re.search(r"(?m)(?:^|\s)(?:-|0)?(?:644|666|777)\s+.*?/etc/sudoers\b", content)
+    sudoers_insecure = re.search(
+        r"(?m)(?:^|\s)(?:-|0)?(?:644|666|777)\s+.*?/etc/sudoers\b", content
+    )
     shadow_secure = re.search(r"(?m)(?:^|\s)(?:-|0)?(?:400|600|640)\s+.*?/etc/shadow\b", content)
     shadow_insecure = re.search(r"(?m)(?:^|\s)(?:-|0)?(?:644|666|777)\s+.*?/etc/shadow\b", content)
 
@@ -157,7 +179,11 @@ def _permission_checks(content: str) -> list[dict]:
             else "Submitted permissions show /etc/sudoers is too permissive."
             if sudoers_insecure
             else "/etc/sudoers permissions were not found in the submitted evidence.",
-            sudoers_secure.group(0).strip() if sudoers_secure else sudoers_insecure.group(0).strip() if sudoers_insecure else None,
+            sudoers_secure.group(0).strip()
+            if sudoers_secure
+            else sudoers_insecure.group(0).strip()
+            if sudoers_insecure
+            else None,
         ),
         _check(
             "shadow_permissions",
@@ -168,12 +194,16 @@ def _permission_checks(content: str) -> list[dict]:
             else "Submitted permissions show /etc/shadow is too permissive."
             if shadow_insecure
             else "/etc/shadow permissions were not found in the submitted evidence.",
-            shadow_secure.group(0).strip() if shadow_secure else shadow_insecure.group(0).strip() if shadow_insecure else None,
+            shadow_secure.group(0).strip()
+            if shadow_secure
+            else shadow_insecure.group(0).strip()
+            if shadow_insecure
+            else None,
         ),
     ]
 
 
-def _update_checks(content: str) -> list[dict]:
+def _update_checks(content: str) -> list[AuditCheck]:
     if _contains(content, "0 upgraded, 0 newly installed", "no packages can be upgraded"):
         return [
             _check(
@@ -202,7 +232,7 @@ def _update_checks(content: str) -> list[dict]:
     ]
 
 
-def _score(checks: list[dict]) -> int:
+def _score(checks: list[AuditCheck]) -> int:
     if not checks:
         return 0
     weight = {"pass": 1.0, "warn": 0.5, "fail": 0.0}
@@ -210,7 +240,7 @@ def _score(checks: list[dict]) -> int:
 
 
 def run_linux_hardening_audit(machine_name: str, evidence: str) -> dict:
-    groups = [
+    groups: list[AuditGroup] = [
         {"title": "SSH configuration", "checks": _ssh_checks(evidence)},
         {"title": "Firewall", "checks": _firewall_checks(evidence)},
         {"title": "File permissions", "checks": _permission_checks(evidence)},

@@ -1,58 +1,139 @@
 # CyberLab Sentinel
 
-CyberLab Sentinel is a defensive web platform for a computer lab. It centralizes cybersecurity supervision, SSH log analysis, web security audits, Linux hardening audits, alert management, recommendations, and reporting.
-
-This scaffold is intentionally simple and ready to extend. It does not implement offensive hacking features and is intended only for authorized lab use.
+CyberLab Sentinel is a defensive web platform for authorized computer labs. It centralizes machine inventory, SSH log analysis, web and Linux security audits, alerts, recommendations, and reports.
 
 ## Stack
 
-- Backend: Python, FastAPI
+- Backend: Python, FastAPI, SQLAlchemy
 - Database: PostgreSQL
-- ORM: SQLAlchemy
-- Auth: JWT structure prepared
-- Frontend: React + Vite
-- Deployment: Docker + Docker Compose
+- Frontend: React, TanStack Start, Vite
+- Authentication: JWT access and refresh tokens
+- Deployment: Docker Compose
 
 ## Run with Docker
 
+1. Create the deployment environment file:
+
+   ```sh
+   cp .env.example .env
+   ```
+
+2. Replace every placeholder password and secret in `.env`. Generate the JWT signing key with a password manager or a cryptographically secure random generator. On Linux, generate independent signing and collector keys with two runs of:
+
+   ```sh
+   openssl rand -hex 32
+   ```
+
+3. Build and start the services:
+
+   ```sh
+   docker compose up --build
+   ```
+
+The default example configuration exposes:
+
+- Frontend: `http://localhost:8080`
+- Backend API: `http://localhost:8000`
+- Backend documentation: `http://localhost:8000/docs`
+- PostgreSQL: `localhost:5432`
+
+Ports, database credentials, browser origins, the public API URL, API prefix, and bootstrap administrator are all controlled by `.env`. PostgreSQL records and generated HTML reports are stored in named Docker volumes.
+
+## Sign in
+
+On its first successful startup, the backend creates the administrator defined by the three `BOOTSTRAP_ADMIN_*` variables. It does not create an account when those variables are empty. After the account exists, the bootstrap password can be removed from `.env` and the containers restarted.
+
+## Monitor a Linux VM
+
+CyberLab Sentinel includes a standard-library Python collector in `collector/`. It tails new SSH authentication log entries, submits normalized events through an authenticated API, optionally imports CIS audit JSON, and polls for approved response actions.
+
+1. Register the VM in the Machines page. Its registered hostname must match `hostname` on the VM.
+2. Set `COLLECTOR_API_KEY` in the server `.env` to a separate random secret and restart the backend.
+3. Copy `collector/cyberlab_collector.py` to the monitored VM and configure:
+
+   ```sh
+   export SENTINEL_URL=http://SENTINEL_VM_IP:8000
+   export SENTINEL_COLLECTOR_KEY='value from the server environment'
+   export SENTINEL_MACHINE="$(hostname)"
+   sudo -E python3 cyberlab_collector.py --once
+   ```
+
+The first run starts at the end of `/var/log/auth.log`; pass `--from-start` only when historical ingestion is intentional. For continuous operation, adapt the hardened example service at `collector/cyberlab-collector.service.example`. See `collector/README.md` for details.
+
+## Import a CIS audit
+
+The Linux Audit page accepts the JSON format emitted by the Linux CIS Hardening Auditor in the cloned `Cybersecurity-Projects` repository. On an authorized Debian or Ubuntu test VM:
+
 ```sh
-docker compose up --build
+sudo cisaudit -l 1 -f json -o report.json
+python3 cyberlab_collector.py --once --cis-report report.json
 ```
 
-## URLs
+The report hostname must already be registered in Sentinel. Its score, controls, evidence, and remediation guidance are stored with the machine audit history.
 
-- Frontend: http://localhost:5173
-- Backend API: http://localhost:8000
-- Backend docs: http://localhost:8000/docs
-- PostgreSQL: localhost:5432
+## Detection rules and live alerts
 
-## Database
+Collector events are normalized and evaluated against `backend/app/rules/detection_rules.yml`. Rules support individual events, text patterns, and thresholds over a time window. Editing the YAML changes detection behavior without modifying Python; keep changes under version control and validate them in a lab.
 
-- Database: `cyberlab_sentinel`
-- User: `cyberlab`
-- Password: `cyberlab`
-- SQL files: `database/schema.sql` and `database/seed.sql`
+The Alerts page connects to an authenticated Server-Sent Events stream. The Events page provides recent normalized telemetry with source and event-type filters.
 
-## Local Backend
+## Approval-gated response
+
+An analyst can propose blocking an alert source IP, but only an administrator can approve it. Even after approval, execution occurs only when both controls are explicitly enabled:
+
+```env
+RESPONSE_ACTIONS_ENABLED=true
+```
+
+```sh
+sudo -E python3 cyberlab_collector.py --execute-approved-actions
+```
+
+The collector only supports the allowlisted `block_ip` action through `ufw`; unsupported actions are rejected. Leave execution disabled until alert quality has been validated.
+
+## Existing PostgreSQL volumes
+
+Fresh databases receive the monitoring schema automatically. For a volume created by an older version, apply the idempotent migration once from the project directory:
+
+```sh
+set -a
+. ./.env
+set +a
+docker compose exec -T postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+  < database/migrations/001_monitoring_pipeline.sql
+```
+
+## Local backend
 
 ```sh
 cd backend
+cp .env.example .env
 python -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
+alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
-## Local Frontend
+Update `backend/.env` for the database and browser origin used by your local environment.
+
+## Local frontend
 
 ```sh
 cd frontend
-npm install
-npm run dev
+npm ci
+VITE_API_BASE_URL=http://localhost:8000 VITE_API_PREFIX=/api/v1 npm run dev
 ```
 
-## Tests
+## Verification
 
 ```sh
 scripts/run_tests.sh
+cd frontend
+npm run lint
+npm run typecheck
+npm run format:check
+npm run build
 ```
+
+The project contains no offensive exploitation features and is intended only for systems you are authorized to supervise.

@@ -1,18 +1,22 @@
 import hashlib
 import secrets
 
-# Simple SHA256-based password hashing for testing
-# In production, use bcrypt or argon2 via passlib
+import bcrypt
+
+BCRYPT_PREFIXES = ("$2a$", "$2b$", "$2y$")
+
 
 def hash_password(password: str) -> str:
-    """Hash a password using SHA256 with a random salt."""
-    salt = secrets.token_hex(16)
-    hash_val = hashlib.sha256((password + salt).encode()).hexdigest()
-    return f"sha256${salt}${hash_val}"
+    """Hash a password using bcrypt."""
+    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Verify a password against its hash."""
+    if hashed_password.startswith(BCRYPT_PREFIXES):
+        return bcrypt.checkpw(plain_password.encode(), hashed_password.encode())
+
+    # Accept hashes created by releases before bcrypt was introduced.
     try:
         parts = hashed_password.split("$")
         if len(parts) != 3 or parts[0] != "sha256":

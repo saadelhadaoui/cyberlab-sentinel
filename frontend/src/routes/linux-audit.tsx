@@ -35,6 +35,7 @@ function badge(s: Check["status"]) {
 function LinuxAuditPage() {
   const [machine, setMachine] = useState("");
   const [evidence, setEvidence] = useState("");
+  const [cisJson, setCisJson] = useState("");
   const [result, setResult] = useState<LinuxAuditResponse | null>(null);
   const auditStatusQuery = useQuery({
     queryKey: ["linux-audit-status"],
@@ -42,6 +43,11 @@ function LinuxAuditPage() {
   });
   const auditMutation = useMutation({
     mutationFn: () => api.analyzeLinuxEvidence(machine, evidence),
+    onSuccess: setResult,
+  });
+  const cisImportMutation = useMutation({
+    mutationFn: (content: string) =>
+      api.importCisReport(JSON.parse(content) as Record<string, unknown>),
     onSuccess: setResult,
   });
   const summary = result?.summary;
@@ -105,6 +111,40 @@ function LinuxAuditPage() {
                 Could not analyze Linux evidence. Make sure the backend is running.
               </div>
             )}
+          </div>
+        </Section>
+
+        <Section
+          title="Import CIS auditor JSON"
+          description="Import machine-readable output from a compatible CIS hardening auditor."
+        >
+          <div className="p-4 space-y-3">
+            <textarea
+              value={cisJson}
+              onChange={(event) => {
+                setCisJson(event.target.value);
+                cisImportMutation.reset();
+              }}
+              placeholder='Paste the report JSON containing "hostname", "summary", and "controls".'
+              className="h-40 w-full rounded-md border border-border bg-surface-muted p-3 font-mono text-xs"
+            />
+            <div className="flex items-center gap-3">
+              <Btn
+                variant="outline"
+                disabled={!cisJson.trim() || cisImportMutation.isPending}
+                onClick={() => cisImportMutation.mutate(cisJson)}
+              >
+                {cisImportMutation.isPending ? "Importing…" : "Import CIS report"}
+              </Btn>
+              {cisImportMutation.isSuccess && (
+                <span className="text-xs text-success">CIS report stored successfully.</span>
+              )}
+              {cisImportMutation.isError && (
+                <span className="text-xs text-destructive">
+                  The report is invalid or its hostname is not registered.
+                </span>
+              )}
+            </div>
           </div>
         </Section>
 

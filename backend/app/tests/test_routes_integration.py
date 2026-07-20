@@ -76,14 +76,18 @@ class TestAlertRoutes:
         assert len(data["items"]) >= 1
 
     def test_resolve_alert(self, client: TestClient, auth_headers, test_alert):
-        response = client.patch(f"/api/v1/alerts/{test_alert.id}", headers=auth_headers, json={"is_resolved": True})
+        response = client.patch(
+            f"/api/v1/alerts/{test_alert.id}", headers=auth_headers, json={"is_resolved": True}
+        )
         assert response.status_code == 200
         data = response.json()
         assert data["is_resolved"] is True
 
 
 class TestDashboardRoutes:
-    def test_dashboard_stats(self, client: TestClient, auth_headers, test_machine, test_alert, test_log_event):
+    def test_dashboard_stats(
+        self, client: TestClient, auth_headers, test_machine, test_alert, test_log_event
+    ):
         response = client.get("/api/v1/dashboard/", headers=auth_headers)
         assert response.status_code == 200
         data = response.json()

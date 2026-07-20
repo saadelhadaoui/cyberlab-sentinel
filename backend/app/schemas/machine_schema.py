@@ -43,6 +43,8 @@ class MachineCreate(MachineBase):
 
 class MachineRead(MachineBase):
     id: int = Field(..., description="Unique identifier", examples=[1])
-    created_at: datetime = Field(..., description="Creation timestamp", examples=["2024-01-15T10:30:00Z"])
+    created_at: datetime = Field(
+        ..., description="Creation timestamp", examples=["2024-01-15T10:30:00Z"]
+    )
 
     model_config = ConfigDict(from_attributes=True)

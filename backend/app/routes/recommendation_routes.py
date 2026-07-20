@@ -78,7 +78,11 @@ def generate_recommendations(
     generated = []
     for alert in unresolved_alerts:
         if alert.title and "brute" in alert.title.lower() and alert.source_ip:
-            attempts = int((alert.description or "").split(" ")[0] or 0) if (alert.description or "")[:1].isdigit() else 6
+            attempts = (
+                int((alert.description or "").split(" ")[0] or 0)
+                if (alert.description or "")[:1].isdigit()
+                else 6
+            )
             generated.extend(recommend_for_ssh_bruteforce(alert.source_ip, attempts))
 
     seen_missing = set()
@@ -90,25 +94,23 @@ def generate_recommendations(
             seen_missing.update(new_missing)
 
     persisted = []
-    existing_titles = {
-        row.title for row in db.scalars(select(Recommendation.title)).all()
-    }
-    for rec in generated:
-        if rec["title"] in existing_titles:
+    existing_titles = {row.title for row in db.scalars(select(Recommendation.title)).all()}
+    for generated_rec in generated:
+        if generated_rec["title"] in existing_titles:
             continue
         recommendation = Recommendation(
-            category=rec["category"],
-            title=rec["title"],
-            description=rec["description"],
-            priority=rec["priority"],
+            category=generated_rec["category"],
+            title=generated_rec["title"],
+            description=generated_rec["description"],
+            priority=generated_rec["priority"],
         )
         db.add(recommendation)
         persisted.append(recommendation)
-        existing_titles.add(rec["title"])
+        existing_titles.add(generated_rec["title"])
 
     db.commit()
-    for rec in persisted:
-        db.refresh(rec)
+    for persisted_rec in persisted:
+        db.refresh(persisted_rec)
 
     return {
         "message": "Recommendations generated and persisted",
