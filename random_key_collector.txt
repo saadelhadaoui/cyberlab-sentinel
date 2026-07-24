@@ -1,0 +1,11 @@
+function New-HexSecret {
+    $bytes = New-Object byte[] 32
+    [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+    -join ($bytes | ForEach-Object { $_.ToString('x2') })
+}
+
+$secretKey = New-HexSecret
+$collectorKey = New-HexSecret
+
+"SECRET_KEY=$secretKey"
+"COLLECTOR_API_KEY=$collectorKey"
