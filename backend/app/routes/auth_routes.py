@@ -1,5 +1,3 @@
-from typing import Any
-
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, EmailStr
 from sqlalchemy import select
@@ -9,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies import get_current_user
 from app.models.user import User
+from app.rate_limit import limiter
 from app.utils.jwt_handler import (
     create_access_token,
     create_refresh_token,
@@ -18,22 +17,6 @@ from app.utils.jwt_handler import (
 from app.utils.password_hashing import hash_password, verify_password
 
 router = APIRouter()
-
-
-def get_limiter(request: Request) -> Any:
-    """Get the limiter from app state, or a no-op limiter if disabled."""
-    if hasattr(request.app.state, "limiter") and request.app.state.limiter.enabled:
-        return request.app.state.limiter
-
-    # Return a no-op limiter
-    class NoOpLimiter:
-        def limit(self, *args, **kwargs):
-            def decorator(func):
-                return func
-
-            return decorator
-
-    return NoOpLimiter()
 
 
 class LoginRequest(BaseModel):
@@ -69,9 +52,8 @@ def current_user_profile(current_user: User = Depends(get_current_user)):
 
 
 @router.post("/login")
+@limiter.limit("5/minute")
 def login(request: Request, payload: LoginRequest, db: Session = Depends(get_db)):
-    limiter = get_limiter(request)
-    limiter.limit("5/minute")(lambda: None)  # type: ignore
     user = db.scalar(select(User).where(User.username == payload.username))
     invalid_error = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -98,9 +80,8 @@ def login(request: Request, payload: LoginRequest, db: Session = Depends(get_db)
 
 
 @router.post("/refresh")
+@limiter.limit("10/minute")
 def refresh_token(request: Request, payload: RefreshRequest):
-    limiter = get_limiter(request)
-    limiter.limit("10/minute")(lambda: None)  # type: ignore
     try:
         token_data = decode_token(payload.refresh_token)
         if not verify_token_type(payload.refresh_token, "refresh"):
@@ -126,9 +107,8 @@ def refresh_token(request: Request, payload: RefreshRequest):
 
 
 @router.post("/register")
+@limiter.limit("3/minute")
 def register(request: Request, payload: RegisterRequest, db: Session = Depends(get_db)):
-    limiter = get_limiter(request)
-    limiter.limit("3/minute")(lambda: None)  # type: ignore
     user = User(
         username=payload.username,
         email=payload.email,

@@ -6,12 +6,12 @@ from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from slowapi.util import get_remote_address
 from sqlalchemy.exc import IntegrityError
 
 from app.config import settings
+from app.rate_limit import limiter
 from app.routes import (
     alert_routes,
     auth_routes,
@@ -26,8 +26,6 @@ from app.routes import (
     web_audit_routes,
 )
 from app.services.bootstrap_admin import ensure_bootstrap_admin
-
-limiter = Limiter(key_func=get_remote_address, default_limits=["100/minute"])
 
 # Configure structured logging
 logging.basicConfig(
