@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS machines (
     operating_system VARCHAR(120) DEFAULT 'Linux',
     owner VARCHAR(120),
     status VARCHAR(50) DEFAULT 'active',
+    last_seen_at TIMESTAMP,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

@@ -12,6 +12,7 @@ from app.schemas.cis_schema import CisReportInput
 from app.services.cis_importer import import_cis_report
 from app.services.linux_auditor import run_linux_hardening_audit
 from app.services.machine_resolver import resolve_machine
+from app.services.machine_service import record_machine_heartbeat
 
 router = APIRouter()
 
@@ -21,13 +22,15 @@ class LinuxAuditRequest(BaseModel):
     evidence: str
 
 
-def _import_report(report: CisReportInput, db: Session):
+def _import_report(report: CisReportInput, db: Session, *, heartbeat: bool = False):
     machine = resolve_machine(db, report.hostname)
     if not machine:
         raise HTTPException(
             status_code=404,
             detail="Register the report hostname before importing its CIS audit",
         )
+    if heartbeat:
+        record_machine_heartbeat(machine)
     return import_cis_report(db, machine, report)
 
 
@@ -79,4 +82,4 @@ def collector_import_cis_audit(
     db: Session = Depends(get_db),
     collector_key: str = Depends(require_collector_key),
 ):
-    return _import_report(report, db)
+    return _import_report(report, db, heartbeat=True)

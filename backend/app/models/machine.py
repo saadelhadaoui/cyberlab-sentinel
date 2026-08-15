@@ -15,4 +15,5 @@ class Machine(Base):
     operating_system: Mapped[str] = mapped_column(String(120), default="Linux")
     owner: Mapped[str | None] = mapped_column(String(120), nullable=True)
     status: Mapped[str] = mapped_column(String(50), default="active")
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)

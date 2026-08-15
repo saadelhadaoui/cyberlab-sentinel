@@ -44,7 +44,11 @@ function OverviewPage() {
   const userQuery = useQuery({ queryKey: ["current-user"], queryFn: api.me, retry: false });
   const dashboardQuery = useQuery({ queryKey: ["dashboard"], queryFn: api.dashboard });
   const alertsQuery = useQuery({ queryKey: ["alerts"], queryFn: api.alerts });
-  const machinesQuery = useQuery({ queryKey: ["machines"], queryFn: api.machines });
+  const machinesQuery = useQuery({
+    queryKey: ["machines"],
+    queryFn: api.machines,
+    refetchInterval: 10_000,
+  });
   const recommendationsQuery = useQuery({
     queryKey: ["recommendations"],
     queryFn: api.recommendations,
@@ -58,8 +62,12 @@ function OverviewPage() {
     0;
   const machines = machinesQuery.data?.items ?? [];
   const machineCount = machines.length || dashboard?.machines || 0;
-  const onlineMachines = machines.filter((machine) => machine.status === "active").length;
-  const attentionMachines = machines.filter((machine) => machine.status !== "active").length;
+  const onlineMachines = machines.filter(
+    (machine) => machine.connectivity_status === "online",
+  ).length;
+  const attentionMachines = machines.filter(
+    (machine) => machine.connectivity_status !== "online",
+  ).length;
   const averageScore = dashboard?.average_security_score ?? 0;
   const overviewStats = [
     {

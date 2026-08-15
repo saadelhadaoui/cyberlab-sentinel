@@ -115,7 +115,8 @@ export type MachineApiItem = {
   ip?: string;
   os?: string;
   status?: string;
-  last_check?: string;
+  connectivity_status?: string;
+  last_check?: string | null;
   risk?: string;
   location?: string;
 };

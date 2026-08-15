@@ -13,6 +13,7 @@ services:
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
       - ./database/migrations/001_monitoring_pipeline.sql:/docker-entrypoint-initdb.d/03-monitoring-pipeline.sql:ro
+      - ./database/migrations/002_machine_heartbeat.sql:/docker-entrypoint-initdb.d/04-machine-heartbeat.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
@@ -36,6 +37,7 @@ services:
       COLLECTOR_API_KEY: ${COLLECTOR_API_KEY:-}
       DETECTION_RULES_PATH: ${DETECTION_RULES_PATH:-app/rules/detection_rules.yml}
       ALERT_STREAM_POLL_SECONDS: ${ALERT_STREAM_POLL_SECONDS:-2}
+      MACHINE_OFFLINE_AFTER_SECONDS: ${MACHINE_OFFLINE_AFTER_SECONDS:-30}
       RESPONSE_ACTIONS_ENABLED: ${RESPONSE_ACTIONS_ENABLED:-false}
     ports:
       - "${BACKEND_PORT}:8000"

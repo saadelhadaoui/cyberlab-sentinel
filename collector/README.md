@@ -1,8 +1,9 @@
 # Linux VM collector
 
-The collector tails an authorized VM's authentication log, sends new lines to the normalized
-event-ingestion API, optionally uploads a CIS JSON report, and polls for approved response actions.
-It uses only the Python standard library.
+The collector sends an authenticated heartbeat, tails an authorized VM's authentication log,
+sends new lines to the normalized event-ingestion API, optionally uploads a CIS JSON report, and
+polls for approved response actions. It uses only the Python standard library. Sentinel reports
+the machine offline after the collector stops checking in (30 seconds by default).
 
 Register the VM hostname in Sentinel first. On the VM, configure:
 

@@ -31,12 +31,7 @@ type Machine = {
 };
 
 function normalizeMachine(machine: MachineApiItem): Machine {
-  const status =
-    machine.status === "active"
-      ? "online"
-      : machine.status === "audit_due"
-        ? "attention"
-        : machine.status;
+  const status = machine.connectivity_status;
   const risk =
     machine.risk === "medium" || machine.risk === "high" || machine.risk === "low"
       ? machine.risk
@@ -48,8 +43,8 @@ function normalizeMachine(machine: MachineApiItem): Machine {
     ip: machine.ip_address ?? machine.ip ?? "unknown",
     os: machine.os ?? "Unknown OS",
     status:
-      status === "offline" || status === "attention" || status === "online" ? status : "online",
-    lastCheck: machine.last_check ?? "—",
+      status === "offline" || status === "attention" || status === "online" ? status : "offline",
+    lastCheck: machine.last_check ? new Date(machine.last_check).toLocaleString() : "Never",
     risk,
     location: machine.location ?? "—",
   };
@@ -82,6 +77,7 @@ function MachinesPage() {
   const { data, isLoading, isError } = useQuery({
     queryKey: ["machines"],
     queryFn: api.machines,
+    refetchInterval: 10_000,
   });
   const machines = useMemo(() => data?.items?.map(normalizeMachine) ?? [], [data]);
   const createMutation = useMutation({

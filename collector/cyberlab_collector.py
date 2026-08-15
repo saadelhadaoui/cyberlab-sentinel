@@ -102,6 +102,15 @@ def send_auth_events(
     return accepted
 
 
+def send_heartbeat(base_url: str, collector_key: str, machine: str) -> None:
+    request_json(
+        base_url,
+        collector_key,
+        f"/api/v1/machines/collector/{machine}/heartbeat",
+        method="POST",
+    )
+
+
 def upload_cis_report(
     base_url: str,
     collector_key: str,
@@ -201,6 +210,7 @@ def main() -> int:
     state = load_state(args.state_file)
     while True:
         try:
+            send_heartbeat(args.url, args.key, args.machine)
             lines = read_new_lines(args.auth_log, state, args.from_start)
             accepted = send_auth_events(args.url, args.key, args.machine, lines) if lines else 0
             cis_uploaded = (

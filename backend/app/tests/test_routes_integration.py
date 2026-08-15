@@ -1,4 +1,10 @@
+from datetime import datetime, timedelta
+
 from fastapi.testclient import TestClient
+
+from app.config import settings
+
+COLLECTOR_HEADERS = {"X-Collector-Key": settings.collector_api_key}
 
 
 class TestMachineRoutes:
@@ -9,6 +15,46 @@ class TestMachineRoutes:
         assert "items" in data
         assert len(data["items"]) >= 1
         assert any(m["hostname"] == test_machine.hostname for m in data["items"])
+        machine = next(m for m in data["items"] if m["hostname"] == test_machine.hostname)
+        assert machine["connectivity_status"] == "offline"
+        assert machine["last_check"] is None
+
+    def test_heartbeat_marks_machine_online(self, client, auth_headers, test_machine):
+        heartbeat = client.post(
+            f"/api/v1/machines/collector/{test_machine.hostname}/heartbeat",
+            headers=COLLECTOR_HEADERS,
+        )
+        response = client.get("/api/v1/machines/", headers=auth_headers)
+        machine = next(
+            item for item in response.json()["items"] if item["id"] == test_machine.id
+        )
+
+        assert heartbeat.status_code == 200
+        assert heartbeat.json()["connectivity_status"] == "online"
+        assert machine["connectivity_status"] == "online"
+        assert machine["last_check"] is not None
+
+    def test_stale_heartbeat_marks_machine_offline(
+        self, client, auth_headers, db_session, test_machine
+    ):
+        test_machine.last_seen_at = datetime.utcnow() - timedelta(
+            seconds=settings.machine_offline_after_seconds + 1
+        )
+        db_session.commit()
+
+        response = client.get("/api/v1/machines/", headers=auth_headers)
+        machine = next(
+            item for item in response.json()["items"] if item["id"] == test_machine.id
+        )
+
+        assert machine["connectivity_status"] == "offline"
+
+    def test_heartbeat_requires_collector_key(self, client, test_machine):
+        response = client.post(
+            f"/api/v1/machines/collector/{test_machine.hostname}/heartbeat"
+        )
+
+        assert response.status_code == 401
 
     def test_create_machine(self, client: TestClient, auth_headers):
         response = client.post(

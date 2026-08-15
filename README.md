@@ -45,7 +45,7 @@ On its first successful startup, the backend creates the administrator defined b
 
 ## Monitor a Linux VM
 
-CyberLab Sentinel includes a standard-library Python collector in `collector/`. It tails new SSH authentication log entries, submits normalized events through an authenticated API, optionally imports CIS audit JSON, and polls for approved response actions.
+CyberLab Sentinel includes a standard-library Python collector in `collector/`. It sends an authenticated heartbeat every ten seconds, tails new SSH authentication log entries, submits normalized events, optionally imports CIS audit JSON, and polls for approved response actions. The Machines page reports a host offline when the backend has not received a heartbeat within 30 seconds; configure this grace period with `MACHINE_OFFLINE_AFTER_SECONDS`.
 
 1. Register the VM in the Machines page. Its registered hostname must match `hostname` on the VM.
 2. Set `COLLECTOR_API_KEY` in the server `.env` to a separate random secret and restart the backend.
@@ -101,6 +101,9 @@ set -a
 set +a
 docker compose exec -T postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
   < database/migrations/001_monitoring_pipeline.sql
+
+docker compose exec -T postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+  < database/migrations/002_machine_heartbeat.sql
 ```
 
 ## Local backend

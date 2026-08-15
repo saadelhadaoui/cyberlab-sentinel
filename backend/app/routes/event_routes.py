@@ -9,6 +9,7 @@ from app.models.user import User
 from app.schemas.event_schema import EventBatchInput
 from app.services.event_ingestion import ingest_event_batch
 from app.services.machine_resolver import resolve_machine
+from app.services.machine_service import record_machine_heartbeat
 
 router = APIRouter()
 
@@ -62,6 +63,7 @@ def ingest_events(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Register the collector machine before sending events",
         )
+    record_machine_heartbeat(machine)
     stored_events, alerts = ingest_event_batch(db, machine, payload)
     return {
         "accepted": len(stored_events),

@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     collector_api_key: str | None = Field(default=None, min_length=32)
     detection_rules_path: str = "app/rules/detection_rules.yml"
     alert_stream_poll_seconds: float = Field(default=2.0, ge=0.5, le=30)
+    machine_offline_after_seconds: int = Field(default=30, ge=5, le=3600)
     response_actions_enabled: bool = False
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")

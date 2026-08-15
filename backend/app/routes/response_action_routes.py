@@ -14,6 +14,7 @@ from app.models.machine import Machine
 from app.models.response_action import ResponseAction
 from app.models.user import User
 from app.services.machine_resolver import resolve_machine
+from app.services.machine_service import record_machine_heartbeat
 
 router = APIRouter()
 
@@ -117,11 +118,13 @@ def collector_actions(
     db: Session = Depends(get_db),
     collector_key: str = Depends(require_collector_key),
 ):
-    if not settings.response_actions_enabled:
-        return {"enabled": False, "items": []}
     machine = resolve_machine(db, machine_identifier)
     if not machine:
         raise HTTPException(status_code=404, detail="Machine not found")
+    record_machine_heartbeat(machine)
+    db.commit()
+    if not settings.response_actions_enabled:
+        return {"enabled": False, "items": []}
     actions = db.scalars(
         select(ResponseAction).where(
             ResponseAction.machine_id == machine.id,

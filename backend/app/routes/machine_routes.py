@@ -1,13 +1,21 @@
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_collector_key
 from app.models.machine import Machine
 from app.models.user import User
 from app.schemas.machine_schema import MachineCreate, MachineRead
+from app.services.machine_resolver import resolve_machine
+from app.services.machine_service import (
+    get_connectivity_status,
+    record_machine_heartbeat,
+    serialize_machine,
+)
 
 router = APIRouter()
 
@@ -33,20 +41,10 @@ def list_machines(
 
     machines = db.scalars(query.offset((page - 1) * page_size).limit(page_size)).all()
 
+    now = datetime.utcnow()
     return {
         "message": "Machines loaded from inventory",
-        "items": [
-            {
-                "id": machine.id,
-                "hostname": machine.hostname,
-                "ip_address": machine.ip_address,
-                "os": machine.operating_system,
-                "owner": machine.owner,
-                "status": machine.status,
-                "created_at": machine.created_at,
-            }
-            for machine in machines
-        ],
+        "items": [serialize_machine(machine, now) for machine in machines],
         "pagination": {
             "page": page,
             "page_size": page_size,
@@ -80,3 +78,22 @@ def create_machine(
         ) from err
     db.refresh(machine)
     return MachineRead.model_validate(machine).model_dump()
+
+
+@router.post("/collector/{machine_identifier}/heartbeat")
+def collector_heartbeat(
+    machine_identifier: str,
+    db: Session = Depends(get_db),
+    collector_key: str = Depends(require_collector_key),
+):
+    machine = resolve_machine(db, machine_identifier)
+    if not machine:
+        raise HTTPException(status_code=404, detail="Machine not found")
+    record_machine_heartbeat(machine)
+    db.commit()
+    db.refresh(machine)
+    return {
+        "machine": machine.hostname,
+        "connectivity_status": get_connectivity_status(machine),
+        "last_check": machine.last_seen_at,
+    }
