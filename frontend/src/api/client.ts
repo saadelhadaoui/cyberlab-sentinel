@@ -305,6 +305,11 @@ export const api = {
   machines: () => request<ApiList<MachineApiItem>>(`${API_PREFIX}/machines/`),
   createMachine: (machine: MachineCreate) =>
     request<MachineApiItem>(`${API_PREFIX}/machines/`, { method: "POST", body: machine }),
+  deleteMachine: (machineId: string | number) =>
+    request<{ message: string; id: number; hostname: string }>(
+      `${API_PREFIX}/machines/${machineId}`,
+      { method: "DELETE" },
+    ),
   alerts: () => request<ApiList<AlertApiItem>>(`${API_PREFIX}/alerts/`),
   resolveAlert: (alertId: string | number) =>
     request<AlertApiItem>(`${API_PREFIX}/alerts/${alertId}`, {

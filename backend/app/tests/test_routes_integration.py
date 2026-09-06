@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from fastapi.testclient import TestClient
 
 from app.config import settings
+from app.models import Alert, LinuxAudit, LogEvent, Machine, ResponseAction
 
 COLLECTOR_HEADERS = {"X-Collector-Key": settings.collector_api_key}
 
@@ -55,6 +56,61 @@ class TestMachineRoutes:
         )
 
         assert response.status_code == 401
+
+    def test_delete_machine_requires_admin(self, client, auth_headers, db_session, test_machine):
+        response = client.delete(
+            f"/api/v1/machines/{test_machine.id}", headers=auth_headers
+        )
+
+        assert response.status_code == 403
+        assert db_session.get(Machine, test_machine.id) is not None
+
+    def test_delete_machine_preserves_telemetry(
+        self,
+        client,
+        admin_headers,
+        db_session,
+        test_machine,
+        test_log_event,
+        test_linux_audit,
+    ):
+        machine_id = test_machine.id
+        hostname = test_machine.hostname
+        alert = Alert(
+            machine_id=machine_id,
+            title="Machine alert",
+            severity="medium",
+            description="Historical machine alert",
+        )
+        action = ResponseAction(
+            machine_id=machine_id,
+            action_type="block_ip",
+            target="203.0.113.10",
+            reason="Test response action",
+            requested_by="admin",
+        )
+        db_session.add_all([alert, action])
+        db_session.commit()
+        alert_id = alert.id
+        action_id = action.id
+
+        response = client.delete(
+            f"/api/v1/machines/{machine_id}", headers=admin_headers
+        )
+        db_session.expire_all()
+
+        assert response.status_code == 200
+        assert response.json()["hostname"] == hostname
+        assert db_session.get(Machine, machine_id) is None
+        assert db_session.get(LogEvent, test_log_event.id).machine_id is None
+        assert db_session.get(Alert, alert_id).machine_id is None
+        assert db_session.get(LinuxAudit, test_linux_audit.id).machine_id is None
+        assert db_session.get(ResponseAction, action_id) is None
+
+    def test_delete_missing_machine(self, client, admin_headers):
+        response = client.delete("/api/v1/machines/999999", headers=admin_headers)
+
+        assert response.status_code == 404
 
     def test_create_machine(self, client: TestClient, auth_headers):
         response = client.post(

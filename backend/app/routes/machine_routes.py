@@ -1,13 +1,17 @@
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_current_user, require_collector_key
+from app.dependencies import get_current_user, require_admin, require_collector_key
+from app.models.alert import Alert
+from app.models.linux_audit import LinuxAudit
+from app.models.log_event import LogEvent
 from app.models.machine import Machine
+from app.models.response_action import ResponseAction
 from app.models.user import User
 from app.schemas.machine_schema import MachineCreate, MachineRead
 from app.services.machine_resolver import resolve_machine
@@ -78,6 +82,30 @@ def create_machine(
         ) from err
     db.refresh(machine)
     return MachineRead.model_validate(machine).model_dump()
+
+
+@router.delete("/{machine_id}")
+def delete_machine(
+    machine_id: int,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    machine = db.get(Machine, machine_id)
+    if not machine:
+        raise HTTPException(status_code=404, detail="Machine not found")
+
+    # Preserve historical telemetry while removing machine-bound response actions.
+    db.execute(update(Alert).where(Alert.machine_id == machine_id).values(machine_id=None))
+    db.execute(update(LogEvent).where(LogEvent.machine_id == machine_id).values(machine_id=None))
+    db.execute(update(LinuxAudit).where(LinuxAudit.machine_id == machine_id).values(machine_id=None))
+    db.execute(delete(ResponseAction).where(ResponseAction.machine_id == machine_id))
+    db.delete(machine)
+    db.commit()
+    return {
+        "message": "Machine removed from inventory",
+        "id": machine_id,
+        "hostname": machine.hostname,
+    }
 
 
 @router.post("/collector/{machine_identifier}/heartbeat")

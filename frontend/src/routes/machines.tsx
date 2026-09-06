@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Filter, Plus, Search } from "lucide-react";
+import { Filter, Plus, Search, Trash2 } from "lucide-react";
 import { PageHeader, Btn, Section } from "@/components/ui/page";
 import { Badge, StatusDot } from "@/components/ui/badge-tone";
 import { api, type MachineApiItem } from "@/api/client";
@@ -79,12 +79,21 @@ function MachinesPage() {
     queryFn: api.machines,
     refetchInterval: 10_000,
   });
+  const userQuery = useQuery({ queryKey: ["current-user"], queryFn: api.me });
+  const isAdmin = userQuery.data?.role === "admin";
   const machines = useMemo(() => data?.items?.map(normalizeMachine) ?? [], [data]);
   const createMutation = useMutation({
     mutationFn: api.createMachine,
     onSuccess: async () => {
       setNewMachine({ hostname: "", ip_address: "", operating_system: "", owner: "" });
       setShowEnrollment(false);
+      await queryClient.invalidateQueries({ queryKey: ["machines"] });
+      await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    },
+  });
+  const deleteMutation = useMutation({
+    mutationFn: api.deleteMachine,
+    onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["machines"] });
       await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     },
@@ -224,6 +233,7 @@ function MachinesPage() {
                   <th className="px-4 py-2.5 font-medium">Last check</th>
                   <th className="px-4 py-2.5 font-medium">Risk</th>
                   <th className="px-4 py-2.5 font-medium">Location</th>
+                  {isAdmin && <th className="px-4 py-2.5 text-right font-medium">Actions</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -241,12 +251,34 @@ function MachinesPage() {
                     <td className="px-4 py-2.5 text-muted-foreground">{m.lastCheck}</td>
                     <td className="px-4 py-2.5">{riskBadge(m.risk)}</td>
                     <td className="px-4 py-2.5 text-muted-foreground">{m.location}</td>
+                    {isAdmin && (
+                      <td className="px-4 py-2.5 text-right">
+                        <button
+                          type="button"
+                          title={`Remove ${m.name}`}
+                          aria-label={`Remove ${m.name}`}
+                          disabled={deleteMutation.isPending}
+                          onClick={() => {
+                            if (
+                              window.confirm(
+                                `Remove ${m.name} from the inventory? Historical alerts, logs, and audits will be kept.`,
+                              )
+                            ) {
+                              deleteMutation.mutate(m.id);
+                            }
+                          }}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))}
                 {filtered.length === 0 && (
                   <tr>
                     <td
-                      colSpan={7}
+                      colSpan={isAdmin ? 8 : 7}
                       className="px-4 py-10 text-center text-sm text-muted-foreground"
                     >
                       {isError
@@ -261,6 +293,11 @@ function MachinesPage() {
             </table>
           </div>
         </div>
+        {deleteMutation.isError && (
+          <p className="text-sm text-destructive">
+            The machine could not be removed. Please try again.
+          </p>
+        )}
       </div>
     </div>
   );
