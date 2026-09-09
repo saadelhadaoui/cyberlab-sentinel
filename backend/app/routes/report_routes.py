@@ -1,5 +1,6 @@
 from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
@@ -9,9 +10,9 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies import get_current_user
 from app.models.alert import Alert
-from app.models.recommendation import Recommendation
 from app.models.report import Report
 from app.models.user import User
+from app.services.recommendation_engine import collect_recommendations
 from app.services.report_generator import render_report_html, summarize_report
 
 router = APIRouter()
@@ -70,9 +71,9 @@ def generate_report(
     current_user: User = Depends(get_current_user),
 ):
     alerts = db.scalars(select(Alert).order_by(desc(Alert.created_at)).limit(50)).all()
-    recommendations = db.scalars(
-        select(Recommendation).order_by(desc(Recommendation.created_at)).limit(50)
-    ).all()
+    # Same source as the /recommendations page: stored rows + one per unresolved alert.
+    # render_report_html reads attributes via getattr, so wrap each dict in SimpleNamespace.
+    recommendations = [SimpleNamespace(**item) for item in collect_recommendations(db)[:50]]
 
     title = (
         payload.title

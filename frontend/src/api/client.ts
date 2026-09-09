@@ -237,25 +237,6 @@ export type LogAnalysisResponse = {
   alerts: LogAlert[];
 };
 
-export type HeaderAuditResponse = {
-  score: number;
-  grade?: string;
-  present_headers: string[];
-  weak_headers?: string[];
-  missing_headers: string[];
-  findings?: Array<{
-    header: string;
-    status: "ok" | "weak" | "missing";
-    note: string;
-    value?: string | null;
-  }>;
-  status: "pass" | "needs_improvement" | string;
-  target_url?: string;
-  http_status?: number;
-  final_url?: string;
-  checked_headers?: string[];
-};
-
 export type LinuxAuditCheck = {
   id: string;
   label: string;
@@ -331,16 +312,6 @@ export const api = {
     request<LogAnalysisResponse>(`${API_PREFIX}/logs/analyze`, {
       method: "POST",
       body: { content },
-    }),
-  auditHeaders: (headers: Record<string, string>) =>
-    request<HeaderAuditResponse>(`${API_PREFIX}/web-audits/headers`, {
-      method: "POST",
-      body: { headers },
-    }),
-  scanWebUrl: (targetUrl: string) =>
-    request<HeaderAuditResponse>(`${API_PREFIX}/web-audits/scan`, {
-      method: "POST",
-      body: { target_url: targetUrl },
     }),
   analyzeLinuxEvidence: (machine: string, evidence: string) =>
     request<LinuxAuditResponse>(`${API_PREFIX}/linux-audits/analyze`, {

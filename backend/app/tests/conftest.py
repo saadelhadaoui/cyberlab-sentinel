@@ -23,7 +23,6 @@ from app.models import (
     Recommendation,
     Report,
     User,
-    WebAudit,
 )
 from app.utils.password_hashing import hash_password
 
@@ -169,19 +168,6 @@ def test_recommendation(db_session):
     db_session.commit()
     db_session.refresh(rec)
     return rec
-
-
-@pytest.fixture
-def test_web_audit(db_session):
-    audit = WebAudit(
-        target_url="https://example.com",
-        score=85,
-        missing_headers="X-Frame-Options, Content-Security-Policy",
-    )
-    db_session.add(audit)
-    db_session.commit()
-    db_session.refresh(audit)
-    return audit
 
 
 @pytest.fixture

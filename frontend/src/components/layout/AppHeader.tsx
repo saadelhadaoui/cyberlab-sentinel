@@ -11,7 +11,6 @@ const navItems = [
   { to: "/alerts", label: "Alerts" },
   { to: "/events", label: "Events" },
   { to: "/log-analysis", label: "Log Analysis" },
-  { to: "/web-audit", label: "Web Audit" },
   { to: "/linux-audit", label: "Linux Audit" },
   { to: "/recommendations", label: "Recommendations" },
   { to: "/response-actions", label: "Actions" },

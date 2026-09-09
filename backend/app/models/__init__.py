@@ -6,7 +6,6 @@ from app.models.recommendation import Recommendation
 from app.models.report import Report
 from app.models.response_action import ResponseAction
 from app.models.user import User
-from app.models.web_audit import WebAudit
 
 __all__ = [
     "Alert",
@@ -17,5 +16,4 @@ __all__ = [
     "Report",
     "ResponseAction",
     "User",
-    "WebAudit",
 ]

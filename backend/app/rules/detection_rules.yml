@@ -60,3 +60,132 @@ rules:
     contains_any: ["rm /var/log", "truncate -s 0", "journalctl --vacuum", "history -c"]
     group_by: hostname
     cooldown_seconds: 300
+
+  # External scanner integrations (see collector --tool-report). Each rule fires on a
+  # single normalized event_type emitted by upload_tool_report. Tune severity or drop
+  # a rule in YAML without touching Python.
+  - id: secrets_scanner_finding
+    title: Secret detected in supervised repository or filesystem
+    description: The secrets scanner reported a credential-like string.
+    severity: high
+    kind: event
+    event_types: [secret_found]
+    group_by: hostname
+    cooldown_seconds: 300
+
+  - id: dlp_scanner_match
+    title: Sensitive data pattern matched by DLP scanner
+    description: The DLP scanner matched a policy pattern (PII, PHI, secret, etc.).
+    severity: high
+    kind: event
+    event_types: [dlp_match]
+    group_by: hostname
+    cooldown_seconds: 300
+
+  - id: docker_audit_finding
+    title: Docker security audit finding
+    description: The Docker security auditor reported a misconfiguration or CVE.
+    severity: medium
+    kind: event
+    event_types: [docker_finding]
+    group_by: hostname
+    cooldown_seconds: 300
+
+  - id: sbom_vulnerability
+    title: SBOM component with known vulnerability
+    description: The SBOM/vulnerability matcher flagged a vulnerable component.
+    severity: high
+    kind: event
+    event_types: [sbom_vuln]
+    group_by: hostname
+    cooldown_seconds: 300
+
+  - id: systemd_persistence
+    title: Suspicious systemd persistence unit
+    description: A systemd unit consistent with attacker persistence was reported.
+    severity: high
+    kind: event
+    event_types: [systemd_persistence]
+    group_by: hostname
+    cooldown_seconds: 300
+
+  - id: credential_rotation_stale
+    title: Credential past its rotation deadline
+    description: The credential rotation enforcer reported an overdue secret.
+    severity: medium
+    kind: event
+    event_types: [credential_stale]
+    group_by: hostname
+    cooldown_seconds: 3600
+
+  - id: credential_exposure
+    title: Exposed credential enumerated
+    description: The credential enumeration tool identified an exposed credential.
+    severity: high
+    kind: event
+    event_types: [credential_exposure]
+    group_by: hostname
+    cooldown_seconds: 300
+
+  - id: firewall_rule_finding
+    title: Firewall rule engine finding
+    description: The firewall rule engine flagged a permissive or shadowed rule.
+    severity: medium
+    kind: event
+    event_types: [firewall_finding]
+    group_by: hostname
+    cooldown_seconds: 600
+
+  - id: honeypot_interaction
+    title: Honeypot interaction observed
+    description: A supervised honeypot recorded interaction from an external source.
+    severity: high
+    kind: event
+    event_types: [honeypot_hit]
+    group_by: source_ip
+    cooldown_seconds: 60
+
+  - id: ebpf_tracer_alert
+    title: eBPF security tracer alert
+    description: The eBPF tracer reported a suspicious syscall or process activity.
+    severity: high
+    kind: event
+    event_types: [ebpf_alert]
+    group_by: hostname
+    cooldown_seconds: 120
+
+  - id: nta_anomaly
+    title: Network traffic anomaly
+    description: The network traffic analyzer reported anomalous flow behavior.
+    severity: medium
+    kind: event
+    event_types: [nta_anomaly]
+    group_by: source_ip
+    cooldown_seconds: 300
+
+  - id: tls_fingerprint_hit
+    title: Suspicious TLS fingerprint (JA3/JA4)
+    description: A client TLS fingerprint associated with malware or scanning was observed.
+    severity: medium
+    kind: event
+    event_types: [tls_fingerprint]
+    group_by: source_ip
+    cooldown_seconds: 600
+
+  - id: ai_threat_detection
+    title: AI threat detector high-confidence alert
+    description: The AI threat detector produced a high-severity classification.
+    severity: high
+    kind: event
+    event_types: [ai_threat]
+    group_by: hostname
+    cooldown_seconds: 300
+
+  - id: prompt_injection_blocked
+    title: Prompt injection attempt blocked
+    description: The prompt injection firewall blocked a suspicious LLM prompt.
+    severity: medium
+    kind: event
+    event_types: [prompt_injection]
+    group_by: hostname
+    cooldown_seconds: 60

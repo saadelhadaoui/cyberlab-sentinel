@@ -2,7 +2,12 @@ import re
 from collections.abc import Iterable
 
 SYSLOG_PATTERN = re.compile(
-    r"^(?P<timestamp>[A-Z][a-z]{2}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2})\s+"
+    # Accepts both classic RFC-3164 timestamps ("Sep  8 10:25:01")
+    # and the modern ISO-8601 form used by systemd/rsyslog ("2026-09-08T10:25:01.070747-04:00").
+    r"^(?P<timestamp>"
+    r"[A-Z][a-z]{2}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}"
+    r"|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?"
+    r")\s+"
     r"(?P<host>\S+)\s+"
     r"(?P<process>[\w./-]+)(?:\[(?P<pid>\d+)\])?:\s*"
     r"(?P<message>.*)$"

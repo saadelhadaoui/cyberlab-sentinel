@@ -41,10 +41,10 @@ def list_events(
     machine_id: int | None = None,
 ):
     query = select(LogEvent).order_by(desc(LogEvent.occurred_at)).limit(limit)
-    if source_type:
-        query = query.where(LogEvent.source_type == source_type)
-    if event_type:
-        query = query.where(LogEvent.event_type == event_type)
+    if source_type and source_type.strip():
+        query = query.where(LogEvent.source_type.ilike(f"%{source_type.strip()}%"))
+    if event_type and event_type.strip():
+        query = query.where(LogEvent.event_type.ilike(f"%{event_type.strip()}%"))
     if machine_id:
         query = query.where(LogEvent.machine_id == machine_id)
     events = db.scalars(query).all()

@@ -9,7 +9,6 @@ from app.models.alert import Alert
 from app.models.linux_audit import LinuxAudit
 from app.models.machine import Machine
 from app.models.user import User
-from app.models.web_audit import WebAudit
 
 router = APIRouter()
 
@@ -24,9 +23,8 @@ def dashboard_summary(
     machine_count = db.scalar(select(func.count(Machine.id))) or 0
     open_alerts = db.scalars(select(Alert).where(Alert.is_resolved.is_(False))).all()
     critical_alerts = sum(1 for alert in open_alerts if alert.severity == "critical")
-    web_scores = db.scalars(select(WebAudit.score)).all()
     linux_scores = db.scalars(select(LinuxAudit.score)).all()
-    audit_scores = [score for score in [*web_scores, *linux_scores] if score is not None]
+    audit_scores = [score for score in linux_scores if score is not None]
 
     if audit_scores:
         average_security_score = int(sum(audit_scores) / len(audit_scores))

@@ -230,14 +230,6 @@ class TestRecommendationRoutes:
         assert len(data["items"]) >= 1
 
 
-class TestWebAuditRoutes:
-    def test_web_audit_status(self, client: TestClient, auth_headers):
-        response = client.get("/api/v1/web-audits/", headers=auth_headers)
-        assert response.status_code == 200
-        data = response.json()
-        assert data["message"] == "Web security audit endpoint ready"
-
-
 class TestLinuxAuditRoutes:
     def test_linux_audit_status(self, client: TestClient, auth_headers):
         response = client.get("/api/v1/linux-audits/", headers=auth_headers)

@@ -71,6 +71,53 @@ python3 cyberlab_collector.py --once --cis-report report.json
 
 The report hostname must already be registered in Sentinel. Its score, controls, evidence, and remediation guidance are stored with the machine audit history.
 
+## External tool integrations
+
+Any scanner or runtime tool that emits JSON can feed Sentinel through the
+collector's generic `--tool-report NAME=PATH` flag. The collector walks common
+shapes (SARIF `runs[].results`, or a top-level `findings` / `results` /
+`issues` / `vulnerabilities` / `hits` / `matches` / `alerts` / `detections`
+array), keeps only findings of `medium` severity or above, and posts them as
+events on `/api/v1/events/ingest`. Each finding is tagged with an
+`event_type` that already has a matching rule in `detection_rules.yml`, so an
+alert fires the moment the report is uploaded.
+
+| CarterPerez tool | `--tool-report NAME` | Event type / rule |
+| --- | --- | --- |
+| `linux-cis-hardening-auditor` | `--cis-report` (existing) | Linux Audit page |
+| `secrets-scanner` | `secrets` | `secret_found` |
+| `dlp-scanner` | `dlp` | `dlp_match` |
+| `docker-security-audit` | `docker-audit` | `docker_finding` |
+| `sbom-generator-vulnerability-matcher` | `sbom` | `sbom_vuln` |
+| `systemd-persistence-scanner` | `systemd-persistence` | `systemd_persistence` |
+| `credential-rotation-enforcer` | `credential-rotation` | `credential_stale` |
+| `credential-enumeration` | `credential-enum` | `credential_exposure` |
+| `firewall-rule-engine` | `firewall-rules` | `firewall_finding` |
+| `honeypot-network` | `honeypot` | `honeypot_hit` |
+| `linux-ebpf-security-tracer` | `ebpf` | `ebpf_alert` |
+| `network-traffic-analyzer` | `nta` | `nta_anomaly` |
+| `ja3-ja4-tls-fingerprinting` | `ja3-ja4` | `tls_fingerprint` |
+| `ai-threat-detection` | `ai-threat` | `ai_threat` |
+| `prompt-injection-firewall` | `prompt-injection` | `prompt_injection` |
+
+Wire any of them by pointing the collector at the tool's JSON output. Repeat
+the flag for multiple tools; the collector state file tracks each report's
+mtime so re-runs don't re-ingest unchanged reports.
+
+```sh
+sudo -E python3 cyberlab_collector.py --once \
+  --tool-report secrets=/var/log/scans/secrets.json \
+  --tool-report docker-audit=/var/log/scans/docker.json \
+  --tool-report sbom=/var/log/scans/sbom.json
+```
+
+Daemons that stream events (honeypot, eBPF tracer, NTA, JA3/JA4, AI threat
+detection, prompt-injection firewall) can either write their findings to a
+JSON file that the collector re-reads on interval, or `POST` directly to
+`/api/v1/events/ingest` with the matching `event_type` above. To tune noise,
+adjust the severity or add filters on the corresponding rule in
+`backend/app/rules/detection_rules.yml`.
+
 ## Detection rules and live alerts
 
 Collector events are normalized and evaluated against `backend/app/rules/detection_rules.yml`. Rules support individual events, text patterns, and thresholds over a time window. Editing the YAML changes detection behavior without modifying Python; keep changes under version control and validate them in a lab.

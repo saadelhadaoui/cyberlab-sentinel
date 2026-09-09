@@ -46,15 +46,6 @@ CREATE TABLE IF NOT EXISTS alerts (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE IF NOT EXISTS web_audits (
-    id SERIAL PRIMARY KEY,
-    target_url VARCHAR(500) NOT NULL,
-    score INTEGER DEFAULT 0,
-    missing_headers TEXT DEFAULT '',
-    status VARCHAR(50) DEFAULT 'completed',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
 CREATE TABLE IF NOT EXISTS linux_audits (
     id SERIAL PRIMARY KEY,
     machine_id INTEGER REFERENCES machines(id),

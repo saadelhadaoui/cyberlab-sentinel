@@ -11,7 +11,7 @@ sys.path.append(str(Path(__file__).resolve().parents[1]))
 
 from app.config import settings
 from app.database import Base
-from app.models import Alert, LinuxAudit, LogEvent, Machine, Recommendation, Report, User, WebAudit
+from app.models import Alert, LinuxAudit, LogEvent, Machine, Recommendation, Report, User
 
 config = context.config
 

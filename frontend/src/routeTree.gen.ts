@@ -9,7 +9,6 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as WebAuditRouteImport } from './routes/web-audit'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ResponseActionsRouteImport } from './routes/response-actions'
 import { Route as ReportsRouteImport } from './routes/reports'
@@ -22,11 +21,6 @@ import { Route as EventsRouteImport } from './routes/events'
 import { Route as AlertsRouteImport } from './routes/alerts'
 import { Route as IndexRouteImport } from './routes/index'
 
-const WebAuditRoute = WebAuditRouteImport.update({
-  id: '/web-audit',
-  path: '/web-audit',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -95,7 +89,6 @@ export interface FileRoutesByFullPath {
   '/reports': typeof ReportsRoute
   '/response-actions': typeof ResponseActionsRoute
   '/settings': typeof SettingsRoute
-  '/web-audit': typeof WebAuditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -109,7 +102,6 @@ export interface FileRoutesByTo {
   '/reports': typeof ReportsRoute
   '/response-actions': typeof ResponseActionsRoute
   '/settings': typeof SettingsRoute
-  '/web-audit': typeof WebAuditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -124,7 +116,6 @@ export interface FileRoutesById {
   '/reports': typeof ReportsRoute
   '/response-actions': typeof ResponseActionsRoute
   '/settings': typeof SettingsRoute
-  '/web-audit': typeof WebAuditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -140,7 +131,6 @@ export interface FileRouteTypes {
     | '/reports'
     | '/response-actions'
     | '/settings'
-    | '/web-audit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -154,7 +144,6 @@ export interface FileRouteTypes {
     | '/reports'
     | '/response-actions'
     | '/settings'
-    | '/web-audit'
   id:
     | '__root__'
     | '/'
@@ -168,7 +157,6 @@ export interface FileRouteTypes {
     | '/reports'
     | '/response-actions'
     | '/settings'
-    | '/web-audit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -183,18 +171,10 @@ export interface RootRouteChildren {
   ReportsRoute: typeof ReportsRoute
   ResponseActionsRoute: typeof ResponseActionsRoute
   SettingsRoute: typeof SettingsRoute
-  WebAuditRoute: typeof WebAuditRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/web-audit': {
-      id: '/web-audit'
-      path: '/web-audit'
-      fullPath: '/web-audit'
-      preLoaderRoute: typeof WebAuditRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/settings': {
       id: '/settings'
       path: '/settings'
@@ -287,7 +267,6 @@ const rootRouteChildren: RootRouteChildren = {
   ReportsRoute: ReportsRoute,
   ResponseActionsRoute: ResponseActionsRoute,
   SettingsRoute: SettingsRoute,
-  WebAuditRoute: WebAuditRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

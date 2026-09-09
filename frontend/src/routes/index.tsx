@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
   FileSearch,
-  Globe,
   HardDrive,
   ScrollText,
   ShieldAlert,
@@ -241,12 +240,6 @@ function OverviewPage() {
                   icon={<Terminal className="h-4 w-4" />}
                   label="SSH log analysis"
                   hint="Parse auth logs"
-                />
-                <ShortcutLink
-                  to="/web-audit"
-                  icon={<Globe className="h-4 w-4" />}
-                  label="Web security audit"
-                  hint="Scan a URL"
                 />
                 <ShortcutLink
                   to="/linux-audit"

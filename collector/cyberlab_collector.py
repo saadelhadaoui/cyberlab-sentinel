@@ -134,6 +134,143 @@ def upload_cis_report(
     return True
 
 
+# Maps the short --tool-report name to the event_type used by detection_rules.yml.
+# Add entries here when wiring a new external scanner; nothing else changes.
+TOOL_EVENT_TYPES: dict[str, str] = {
+    "secrets": "secret_found",
+    "dlp": "dlp_match",
+    "docker-audit": "docker_finding",
+    "sbom": "sbom_vuln",
+    "systemd-persistence": "systemd_persistence",
+    "credential-rotation": "credential_stale",
+    "credential-enum": "credential_exposure",
+    "firewall-rules": "firewall_finding",
+    "honeypot": "honeypot_hit",
+    "ebpf": "ebpf_alert",
+    "nta": "nta_anomaly",
+    "ja3-ja4": "tls_fingerprint",
+    "ai-threat": "ai_threat",
+    "prompt-injection": "prompt_injection",
+}
+_SEVERITY_ALIASES = {
+    "error": "high",
+    "err": "high",
+    "warning": "medium",
+    "warn": "medium",
+    "note": "low",
+    "informational": "info",
+    "moderate": "medium",
+}
+
+
+def _normalize_severity(value: Any) -> str:
+    text = str(value or "medium").lower().strip()
+    text = _SEVERITY_ALIASES.get(text, text)
+    return text if text in {"info", "low", "medium", "high", "critical"} else "medium"
+
+
+def _normalize_finding(item: Any) -> dict[str, Any]:
+    if not isinstance(item, dict):
+        return {"title": "finding", "severity": "medium", "message": str(item)[:2000], "data": {"value": item}}
+    severity = _normalize_severity(item.get("severity") or item.get("level") or item.get("risk"))
+    title = (
+        item.get("title")
+        or item.get("rule_id")
+        or item.get("id")
+        or item.get("name")
+        or item.get("check")
+        or "finding"
+    )
+    message = (
+        item.get("message")
+        or item.get("description")
+        or item.get("summary")
+        or item.get("remediation")
+        or json.dumps(item, default=str)[:2000]
+    )
+    return {"title": str(title)[:200], "severity": severity, "message": str(message)[:2000], "data": item}
+
+
+def extract_findings(report: Any) -> list[dict[str, Any]]:
+    """Walk common JSON scanner-output shapes and return a flat list of findings."""
+    if isinstance(report, list):
+        return [_normalize_finding(item) for item in report]
+    if not isinstance(report, dict):
+        return []
+    if isinstance(report.get("runs"), list):  # SARIF
+        findings = []
+        for run in report["runs"]:
+            for result in run.get("results", []) or []:
+                findings.append(
+                    _normalize_finding(
+                        {
+                            "id": result.get("ruleId"),
+                            "severity": result.get("level", "warning"),
+                            "message": (result.get("message") or {}).get("text") or result.get("ruleId"),
+                            "raw": result,
+                        }
+                    )
+                )
+        return findings
+    for key in ("findings", "results", "issues", "vulnerabilities", "hits", "matches", "alerts", "detections"):
+        value = report.get(key)
+        if isinstance(value, list):
+            return [_normalize_finding(item) for item in value]
+    return []
+
+
+def upload_tool_report(
+    base_url: str,
+    collector_key: str,
+    machine: str,
+    tool_name: str,
+    report_path: Path,
+    state: dict[str, Any],
+) -> int:
+    event_type = TOOL_EVENT_TYPES.get(tool_name)
+    if not event_type:
+        print(f"unknown --tool-report name: {tool_name}", file=sys.stderr)
+        return 0
+    if not report_path.exists():
+        return 0
+    modified = report_path.stat().st_mtime_ns
+    state_key = f"tool_report_{tool_name}_mtime"
+    if state.get(state_key) == modified:
+        return 0
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return 0
+
+    findings = [f for f in extract_findings(report) if f["severity"] in {"medium", "high", "critical"}]
+    state[state_key] = modified
+    if not findings:
+        return 0
+
+    events = [
+        {
+            "source_type": tool_name,
+            "event_type": event_type,
+            "severity": finding["severity"],
+            "hostname": machine,
+            "raw_message": f"[{tool_name}] {finding['title']}: {finding['message']}"[:20000],
+            "data": {"finding": finding["data"]},
+        }
+        for finding in findings
+    ]
+    accepted = 0
+    for start in range(0, len(events), 200):
+        response = request_json(
+            base_url,
+            collector_key,
+            "/api/v1/events/ingest",
+            method="POST",
+            payload={"machine": machine, "events": events[start : start + 200]},
+        )
+        accepted += int(response.get("accepted", 0))
+    return accepted
+
+
 def process_actions(
     base_url: str,
     collector_key: str,
@@ -190,6 +327,16 @@ def build_parser() -> argparse.ArgumentParser:
         default=Path(os.getenv("SENTINEL_STATE_FILE", "/var/lib/cyberlab-sentinel/state.json")),
     )
     parser.add_argument("--cis-report", type=Path)
+    parser.add_argument(
+        "--tool-report",
+        action="append",
+        default=[],
+        metavar="NAME=PATH",
+        help=(
+            "Ingest JSON output from an external scanner. Repeatable. "
+            f"Known NAMEs: {', '.join(sorted(TOOL_EVENT_TYPES))}."
+        ),
+    )
     parser.add_argument("--interval", type=float, default=10)
     parser.add_argument("--once", action="store_true")
     parser.add_argument("--from-start", action="store_true")
@@ -218,6 +365,15 @@ def main() -> int:
                 if args.cis_report
                 else False
             )
+            tool_events = 0
+            for spec in args.tool_report:
+                name, sep, path = spec.partition("=")
+                if not sep:
+                    print(f"invalid --tool-report spec (expected NAME=PATH): {spec}", file=sys.stderr)
+                    continue
+                tool_events += upload_tool_report(
+                    args.url, args.key, args.machine, name.strip(), Path(path.strip()), state
+                )
             completed = process_actions(
                 args.url,
                 args.key,
@@ -226,7 +382,8 @@ def main() -> int:
             )
             save_state(args.state_file, state)
             print(
-                f"events={accepted} cis_uploaded={cis_uploaded} actions_completed={completed}",
+                f"events={accepted} cis_uploaded={cis_uploaded} "
+                f"tool_events={tool_events} actions_completed={completed}",
                 flush=True,
             )
         except (OSError, ValueError, urllib.error.URLError) as exc:

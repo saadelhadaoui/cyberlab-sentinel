@@ -23,7 +23,6 @@ from app.routes import (
     recommendation_routes,
     report_routes,
     response_action_routes,
-    web_audit_routes,
 )
 from app.services.bootstrap_admin import ensure_bootstrap_admin
 
@@ -100,9 +99,6 @@ app.include_router(machine_routes.router, prefix=f"{API_V1_PREFIX}/machines", ta
 app.include_router(log_routes.router, prefix=f"{API_V1_PREFIX}/logs", tags=["logs"])
 app.include_router(event_routes.router, prefix=f"{API_V1_PREFIX}/events", tags=["events"])
 app.include_router(alert_routes.router, prefix=f"{API_V1_PREFIX}/alerts", tags=["alerts"])
-app.include_router(
-    web_audit_routes.router, prefix=f"{API_V1_PREFIX}/web-audits", tags=["web audits"]
-)
 app.include_router(
     linux_audit_routes.router, prefix=f"{API_V1_PREFIX}/linux-audits", tags=["linux audits"]
 )

@@ -84,7 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "CyberLab Sentinel is a defensive cybersecurity platform for supervising lab machines, analyzing SSH logs, and running hardening and web audits.",
+          "CyberLab Sentinel is a defensive cybersecurity platform for supervising lab machines, analyzing SSH logs, and running hardening audits.",
       },
       { property: "og:title", content: "CyberLab Sentinel" },
       {
