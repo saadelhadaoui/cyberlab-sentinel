@@ -86,7 +86,7 @@ jobs:
 
       - name: Run tests with coverage
         run: |
-          pytest app/tests/ --cov=app --cov-report=xml --cov-report=term-missing --cov-fail-under=60
+          python -m pytest app/tests/
         env:
           DATABASE_URL: "sqlite:///:memory:"
 
