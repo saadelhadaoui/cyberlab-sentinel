@@ -97,7 +97,9 @@ def delete_machine(
     # Preserve historical telemetry while removing machine-bound response actions.
     db.execute(update(Alert).where(Alert.machine_id == machine_id).values(machine_id=None))
     db.execute(update(LogEvent).where(LogEvent.machine_id == machine_id).values(machine_id=None))
-    db.execute(update(LinuxAudit).where(LinuxAudit.machine_id == machine_id).values(machine_id=None))
+    db.execute(
+        update(LinuxAudit).where(LinuxAudit.machine_id == machine_id).values(machine_id=None)
+    )
     db.execute(delete(ResponseAction).where(ResponseAction.machine_id == machine_id))
     db.delete(machine)
     db.commit()

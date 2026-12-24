@@ -14,9 +14,7 @@ def get_connectivity_status(machine: Machine, now: datetime | None = None) -> st
     if machine.status != "active" or machine.last_seen_at is None:
         return "offline"
 
-    cutoff = (now or datetime.utcnow()) - timedelta(
-        seconds=settings.machine_offline_after_seconds
-    )
+    cutoff = (now or datetime.utcnow()) - timedelta(seconds=settings.machine_offline_after_seconds)
     return "online" if machine.last_seen_at >= cutoff else "offline"
 
 

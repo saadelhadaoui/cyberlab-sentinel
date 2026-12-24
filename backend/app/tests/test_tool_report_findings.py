@@ -41,7 +41,11 @@ def test_extract_findings_sarif_shape() -> None:
         "runs": [
             {
                 "results": [
-                    {"ruleId": "GO-SEC", "level": "error", "message": {"text": "os/exec injection"}},
+                    {
+                        "ruleId": "GO-SEC",
+                        "level": "error",
+                        "message": {"text": "os/exec injection"},
+                    },
                     {"ruleId": "STYLE", "level": "note", "message": {"text": "cosmetic"}},
                 ]
             }

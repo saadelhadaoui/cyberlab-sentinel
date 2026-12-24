@@ -26,9 +26,7 @@ class TestMachineRoutes:
             headers=COLLECTOR_HEADERS,
         )
         response = client.get("/api/v1/machines/", headers=auth_headers)
-        machine = next(
-            item for item in response.json()["items"] if item["id"] == test_machine.id
-        )
+        machine = next(item for item in response.json()["items"] if item["id"] == test_machine.id)
 
         assert heartbeat.status_code == 200
         assert heartbeat.json()["connectivity_status"] == "online"
@@ -44,23 +42,17 @@ class TestMachineRoutes:
         db_session.commit()
 
         response = client.get("/api/v1/machines/", headers=auth_headers)
-        machine = next(
-            item for item in response.json()["items"] if item["id"] == test_machine.id
-        )
+        machine = next(item for item in response.json()["items"] if item["id"] == test_machine.id)
 
         assert machine["connectivity_status"] == "offline"
 
     def test_heartbeat_requires_collector_key(self, client, test_machine):
-        response = client.post(
-            f"/api/v1/machines/collector/{test_machine.hostname}/heartbeat"
-        )
+        response = client.post(f"/api/v1/machines/collector/{test_machine.hostname}/heartbeat")
 
         assert response.status_code == 401
 
     def test_delete_machine_requires_admin(self, client, auth_headers, db_session, test_machine):
-        response = client.delete(
-            f"/api/v1/machines/{test_machine.id}", headers=auth_headers
-        )
+        response = client.delete(f"/api/v1/machines/{test_machine.id}", headers=auth_headers)
 
         assert response.status_code == 403
         assert db_session.get(Machine, test_machine.id) is not None
@@ -94,9 +86,7 @@ class TestMachineRoutes:
         alert_id = alert.id
         action_id = action.id
 
-        response = client.delete(
-            f"/api/v1/machines/{machine_id}", headers=admin_headers
-        )
+        response = client.delete(f"/api/v1/machines/{machine_id}", headers=admin_headers)
         db_session.expire_all()
 
         assert response.status_code == 200
