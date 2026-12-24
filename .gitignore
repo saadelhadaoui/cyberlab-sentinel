@@ -14,3 +14,22 @@ build/
 .DS_Store
 postgres_data/
 cyberlab_sentinel_backup.sql
+
+# Keep local credentials, test output, reports and internship evidence private.
+.env.*
+!.env.example
+.coverage*
+coverage.xml
+htmlcov/
+*.db
+*.sqlite*
+*.pem
+*.key
+/frontend/.lovable/
+/reports/*
+!/reports/report_template.html
+/docs/tex/
+/docs/cahier_des_charges.*
+!/docs/cahier_des_charges.md
+/docs/diagrams/*.pdf
+/Screenshot*
