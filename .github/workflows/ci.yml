@@ -80,18 +80,15 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run database migrations
-        run: |
-          export DATABASE_URL="postgresql+psycopg://cyberlab:cyberlab@localhost:5432/cyberlab_sentinel"
-          alembic upgrade head
+        run: alembic upgrade head
         env:
           DATABASE_URL: postgresql+psycopg://cyberlab:cyberlab@localhost:5432/cyberlab_sentinel
 
       - name: Run tests with coverage
         run: |
-          export DATABASE_URL="sqlite:///:memory:"
           pytest app/tests/ --cov=app --cov-report=xml --cov-report=term-missing --cov-fail-under=60
         env:
-          DATABASE_URL: sqlite:///:memory:
+          DATABASE_URL: "sqlite:///:memory:"
 
       - name: Upload coverage
         uses: codecov/codecov-action@v4
